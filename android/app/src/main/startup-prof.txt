@@ -1,0 +1,15 @@
+# Startup DEX layout profile for faster cold start
+Lcn/gdcp/timetable/ScheduleApplication;
+Lcn/gdcp/timetable/MainActivity;
+Lcn/gdcp/timetable/MainActivityKt;
+Lcn/gdcp/timetable/ScheduleData;
+Lcn/gdcp/timetable/ScheduleData$Course;
+Lcn/gdcp/timetable/SchoolData;
+Lcn/gdcp/timetable/CoursePalette;
+Lcn/gdcp/timetable/AppRoute;
+Ltop/yukonga/miuix/kmp/theme/MiuixThemeKt;
+Ltop/yukonga/miuix/kmp/basic/ScaffoldKt;
+Ltop/yukonga/miuix/kmp/glass/GlassTopAppBarKt;
+Ltop/yukonga/miuix/kmp/glass/GlassNavigationBarKt;
+Ltop/yukonga/miuix/kmp/blur/LayerBackdropKt;
+Ltop/yukonga/miuix/kmp/nav/core/NavDisplayKt;

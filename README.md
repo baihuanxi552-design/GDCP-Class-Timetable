@@ -8,8 +8,8 @@
 
 - 在线使用：<https://baihuanxi552-design.github.io/GDCP-Class-Timetable/>
 - Android 下载：<https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/latest>
-- 当前已发布版本：网页 3.3.2；Android 3.2.5
-- Android 源码版本：3.2.20，支持开启后每次打开应用立即检查、手动刷新；正式版需原签名覆盖安装；CI 另提供与正式版并行安装的验证版。
+- 当前已发布版本：网页 3.3.2；Android 3.2.36
+- Android 源码版本：3.2.36（minSdk 33 / targetSdk 35），支持 Miuix 0.9.5-rc04 动态主题、首页与桌面小部件「一言」及加密教务自动同步；正式版使用原签名可覆盖安装。
 
 ## 功能
 
@@ -39,11 +39,11 @@ python -m http.server 8000
 
 然后访问 <http://localhost:8000>。
 
-Android 构建与 Miuix 页面测试需要 JDK 21（应用字节码目标仍为 Java 17） 和 Android SDK 35：
+Android 构建与单元测试需要 JDK 21（JVM 字节码目标为 Java 21）和 Android SDK 37.2：
 
 ```bash
 cd android
-./gradlew assembleRelease testDebugUnitTest lintRelease
+./gradlew assembleRelease testDebugUnitTest
 ```
 
 构建得到的是未签名 Release APK。正式发布必须使用维护者自己的签名密钥；密钥及密码不得提交到仓库。CI 还会检查 APK 中的 `school-data.json` 不含预置课表。

@@ -3,7 +3,7 @@
  function weeks(text){
   const spec=text.replace(/[（(]周[）)].*$/,'').replace(/周.*$/,'').replace(/[（()）\s]/g,'').replace(/，/g,',');
   const result=new Set();
-  for(const part of spec.split(',')){const m=part.match(/^(\d+)(?:-(\d+))?(单|双)?$/);if(!m)throw Error('无法识别周次：'+text);const a=+m[1],b=+(m[2]||m[1]);if(a<1||b>20||b<a)throw Error('当前版本支持第1—20周');for(let w=a;w<=b;w++)if(!m[3]||(m[3]==='单'?w%2===1:w%2===0))result.add(w)}
+  for(const part of spec.split(',').filter(Boolean)){const m=part.match(/^(\d+)(?:-(\d+))?(单|双)?$/);if(!m)throw Error('无法识别周次：'+text);const a=+m[1],b=+(m[2]||m[1]);if(a<1||b>20||b<a)throw Error('当前版本支持第1—20周');for(let w=a;w<=b;w++)if(!m[3]||(m[3]==='单'?w%2===1:w%2===0))result.add(w)}
   return [...result].sort((a,b)=>a-b);
  }
  function validate(data){
@@ -20,12 +20,12 @@
     const info=heading.nextElementSibling,place=info?.nextElementSibling;
     if(!info?.classList.contains('tch-name')||!place)throw Error('首页课程详情不完整');
     const values=[...info.querySelectorAll('span')].map(s=>s.textContent.trim());
-    const range=values.find(s=>/^\d{1,2}[~～-]\d{1,2}节$/.test(s))?.match(/^(\d+)[~～-](\d+)节$/);
+    const range=values.find(s=>/^\d{1,2}\s*[~～-]\s*\d{1,2}\s*节$/.test(s))?.match(/^(\d+)\s*[~～-]\s*(\d+)\s*节$/);
     const where=[...place.children].filter(e=>e.tagName==='SPAN'),when=where[1]?.textContent.trim();
-    const wm=when?.match(/^第([\d,，\-]+)周[（(](全部|单|双|单周|双周)[）)]\s*星期([一二三四五六日天])/);
+    const wm=when?.match(/^第\s*([\d,，\-\s]+)\s*周(?:\s*[（(]\s*(全部|单|双|单周|双周)\s*[）)])?\s*星期([一二三四五六日天])/);
     const day=heading.closest('td')?.cellIndex;
     if(!range||!wm||day<1||day>7||('一二三四五六日'.indexOf(wm[3].replace('天','日'))+1)!==day)throw Error('无法识别首页节次、星期或周次');
-    const first=+range[1],last=+range[2],parity=wm[2].startsWith('单')?'单':wm[2].startsWith('双')?'双':'';
+    const first=+range[1],last=+range[2],parity=(wm[2]||'').startsWith('单')?'单':(wm[2]||'').startsWith('双')?'双':'';
     const ws=weeks(wm[1]).filter(w=>!parity||(parity==='单'?w%2===1:w%2===0));
     const position=(where[0]?.textContent.trim()||'').replace(/^(.+?)-\1-/, '$1-');
     all.push({name:heading.textContent.trim(),teacher:(values.find(s=>s.startsWith('教师：'))||'').replace(/^教师：/,''),position,day,sections:Array.from({length:last-first+1},(_,i)=>first+i),weeks:ws});
@@ -67,7 +67,7 @@
   if(term!=='2026-2027-1')throw Error('请选择2026—2027第一学期');
   const mode=home.querySelector('[name="kbjcmsid"].layui-this')?.getAttribute('data-value');if(!mode)throw Error('未识别首页节次模式，请手动选择“全部”后重试');
   const url=new URL('/jsxsd/framework/mainV_index_loadkb.htmlx',home.location.href);url.search=new URLSearchParams({rq:'all',sjmsValue:mode,xnxqid:term,xswk:'false'}).toString();
-  const response=await home.defaultView.fetch(url.href,{credentials:'same-origin',cache:'no-store'});if(!response.ok)throw Error('全部周课表读取失败');if(response.url&&new URL(response.url).origin!==url.origin)throw Error('登录状态已失效，请重新登录');
+  const response=await home.defaultView.fetch(url.href,{credentials:'same-origin'});if(!response.ok)throw Error('全部周课表读取失败');
   const bytes=await response.arrayBuffer(),text=new TextDecoder(/gb/i.test(response.headers.get('content-type')||'')?'gb18030':'utf-8').decode(bytes);
   return parse(new DOMParser().parseFromString(text.replace(/\s(?:src|srcset|href)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,''),'text/html'));
  }

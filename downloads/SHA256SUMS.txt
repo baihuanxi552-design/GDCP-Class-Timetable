@@ -1,1 +1,1 @@
-108e94b6bb57dd67f01edaece93f0414b1ada9e0355658f944cfd71b59cdbde8  Class-Timetable-3.2.5.apk
+69d6c6e193dcf0fe74707409b5401780a57c84361512783d5e8fe21e67322a04  Personal-Timetable-3.2.36.apk

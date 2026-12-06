@@ -17,9 +17,9 @@ import java.time.*
 class WidgetLayoutTest {
  private fun setup(){
   ScheduleData.COURSES=arrayOf(
-   ScheduleData.Course("示例课程甲教学实践","测试教师","示例楼（14#）-404",4,1,2,intArrayOf(6)),
-   ScheduleData.Course("示例课程","测试教师","示例馆（15#）-207",4,3,4,intArrayOf(6)),
-   ScheduleData.Course("示例课程乙综合测试教学","测试教师","示例楼（17#）-209",4,9,10,intArrayOf(6)))
+   ScheduleData.Course("走在前列的广东实践","测试教师","厚德楼（14#）-404",4,1,2,intArrayOf(6)),
+   ScheduleData.Course("高等数学","测试教师","明德楼（15#）-207",4,3,4,intArrayOf(6)),
+   ScheduleData.Course("工程制图与计算机绘图","测试教师","创新楼（17#）-209",4,9,10,intArrayOf(6)))
  }
  private fun tree(c:Context,w:Int,h:Int):View {
   val date=LocalDate.of(2026,10,8)
@@ -45,7 +45,7 @@ class WidgetLayoutTest {
   assertEquals(View.VISIBLE,v.findViewById<View>(R.id.row_info0).visibility)
  }finally{ScheduleData.COURSES=emptyArray()}}
  @Test fun longRoomsRemainComplete(){setup();try{
-  val room="示例楼（14#）-404 / 示例校区综合测试中心第二教学区域"
+  val room="厚德楼（14#）-404 / 清远校区智能装备综合实训中心第二教学区域"
   val old=ScheduleData.COURSES[0]
   ScheduleData.COURSES[0]=ScheduleData.Course(old.name,old.teacher,room,old.day,old.first,old.last,old.weeks)
   val c=RuntimeEnvironment.getApplication()
@@ -79,7 +79,7 @@ class WidgetLayoutTest {
     val room=t.findViewById<ViewFlipper>(R.id.row_room0)
     assertTrue(room.visibility==View.VISIBLE&&room.childCount>0)
     val full=(0 until room.childCount).joinToString(""){(room.getChildAt(it) as TextView).text.toString().replace("\n","")}
-    assertTrue("Room lost $w x $h",full.contains("示例楼（14#）-404"))
+    assertTrue("Room lost $w x $h",full.contains("厚德楼（14#）-404"))
    }
   }
  }finally{ScheduleData.COURSES=emptyArray()}}

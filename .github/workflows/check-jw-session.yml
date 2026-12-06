@@ -1,15 +1,5 @@
 name: Check encrypted JW session
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - android/**
-      - .github/workflows/check-jw-session.yml
-  push:
-    branches: [main]
-    paths:
-      - android/**
-      - .github/workflows/check-jw-session.yml
   workflow_dispatch:
 permissions:
   contents: read

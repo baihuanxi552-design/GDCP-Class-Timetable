@@ -17,7 +17,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 
 /** HyperCeiler congratulations layout adapted to personal timetable setup. AGPL-3.0. */
 @Composable internal fun SetupComplete(onFinish: () -> Unit, active:Boolean=true) {

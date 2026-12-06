@@ -18,19 +18,16 @@ public class BaseWidgetProvider extends AppWidgetProvider {
  static String autoStyle(){String m=Build.MANUFACTURER.toLowerCase(Locale.ROOT);if(m.contains("xiaomi")||m.contains("redmi"))return "xiaomi";if(m.contains("vivo")||m.contains("iqoo"))return "vivo";if(m.contains("oppo")||m.contains("oneplus")||m.contains("realme"))return "oppo";if(m.contains("honor"))return "honor";if(m.contains("huawei"))return "huawei";if(m.contains("meizu"))return "flyme";return "classic";}
  static int background(String style){switch(style){case "xiaomi":return R.drawable.widget_bg_xiaomi;case "vivo":return R.drawable.widget_bg_vivo;case "oppo":return R.drawable.widget_bg_oppo;case "honor":return R.drawable.widget_bg_honor;case "huawei":return R.drawable.widget_bg_huawei;case "flyme":return R.drawable.widget_bg_flyme;default:return R.drawable.widget_bg_classic;}}
  static Class<?> providerFor(Context c,int id){AppWidgetProviderInfo info=AppWidgetManager.getInstance(c).getAppWidgetInfo(id);if(info==null||!c.getPackageName().equals(info.provider.getPackageName()))return null;for(Class<?> cls:PROVIDERS)if(cls.getName().equals(info.provider.getClassName()))return cls;return null;}
- public static void updateAll(Context c){SchoolData.reload(c);AppWidgetManager m=AppWidgetManager.getInstance(c);for(Class<?> cls:PROVIDERS)for(int id:m.getAppWidgetIds(new ComponentName(c,cls)))update(c,m,id);schedule(c);}
+ public static void updateAll(Context c){SchoolData.reload(c);HitokotoClient.fetchIfStale(c);AppWidgetManager m=AppWidgetManager.getInstance(c);for(Class<?> cls:PROVIDERS)for(int id:m.getAppWidgetIds(new ComponentName(c,cls)))update(c,m,id);schedule(c);}
  @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){if(ids!=null)for(int id:ids)if(providerFor(c,id)!=null)update(c,m,id);schedule(c);}
  @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,Bundle opts){if(providerFor(c,id)!=null)update(c,m,id);schedule(c);}
  @Override public void onReceive(Context c,Intent intent){String a=intent.getAction();if("miui.appwidget.action.APPWIDGET_UPDATE".equals(a)){updateAll(c);return;}super.onReceive(c,intent);}
  @Override public void onEnabled(Context c){updateAll(c);}
  @Override public void onDisabled(Context c){schedule(c);}
- @Override public void onDeleted(Context c,int[] ids){android.content.SharedPreferences.Editor e=c.getSharedPreferences("widget_dates",Context.MODE_PRIVATE).edit();for(int id:ids)e.remove("mode_"+id).remove("date_"+id);e.apply();}
- static LocalDate selectedDate(ZonedDateTime now,int mode,String fixed){return mode==2?LocalDate.parse(fixed):ScheduleData.widgetDate(now.toLocalDate(),now.toLocalTime(),mode);}
- static boolean saveDate(Context c,int id,int mode,String fixed){return c.getSharedPreferences("widget_dates",Context.MODE_PRIVATE).edit().putInt("mode_"+id,mode).putString("date_"+id,fixed).commit();}
  static void update(Context c,AppWidgetManager m,int id){
   SchoolData.reload(c);if(providerFor(c,id)==null)return;
   Bundle opts=m.getAppWidgetOptions(id);String style=autoStyle();
-  ZonedDateTime now=ZonedDateTime.now(ScheduleData.ZONE);android.content.SharedPreferences prefs=c.getSharedPreferences("widget_dates",Context.MODE_PRIVATE);int mode=prefs.getInt("mode_"+id,0);String fixed=prefs.getString("date_"+id,now.toLocalDate().toString());LocalDate date=selectedDate(now,mode,fixed);int offset=mode==2?2:date.isAfter(now.toLocalDate())?1:0;
+  ZonedDateTime now=ZonedDateTime.now(ScheduleData.ZONE);int offset=0;LocalDate date=ScheduleData.widgetDate(now.toLocalDate(),now.toLocalTime(),offset);offset=date.isAfter(now.toLocalDate())?1:0;
   // Use one complete RemoteViews per update. Some launchers retain stale child
   // visibility when swapping between a responsive RemoteViews container's layouts.
   Class<?> cls=providerFor(c,id);
@@ -47,12 +44,10 @@ public class BaseWidgetProvider extends AppWidgetProvider {
   float fontScale=Math.max(1f,c.getResources().getConfiguration().fontScale);
   int layout=R.layout.widget_large;
   RemoteViews v=new RemoteViews(c.getPackageName(),layout);v.setInt(android.R.id.background,"setBackgroundResource",background(style));
-  List<ScheduleData.Course> list=ScheduleData.courses(date);int week=ScheduleData.week(date);String dayName=offset==0?"今日":offset==1?"明日":"指定日期";
+  List<ScheduleData.Course> list=ScheduleData.courses(date);int week=ScheduleData.week(date);String dayName=offset==0?"今日":"明日";
   v.setTextViewText(R.id.widget_header,date.getMonthValue()+"月"+date.getDayOfMonth()+"日 · "+dayName+"课表");
   Intent open=new Intent(c,MainActivity.class).setAction("cn.gdcp.timetable.OPEN_WIDGET").putExtra("widget_date",date.toString()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
   v.setOnClickPendingIntent(R.id.widget_content,PendingIntent.getActivity(c,id,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
-  Intent edit=new Intent(c,WidgetSettingsActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id);
-  v.setOnClickPendingIntent(R.id.widget_settings,PendingIntent.getActivity(c,id+100000,edit,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
   Intent refresh=new Intent(c,WidgetRefreshReceiver.class).setAction(ACTION_REFRESH);
   v.setOnClickPendingIntent(R.id.widget_refresh,PendingIntent.getBroadcast(c,0,refresh,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
   String footer=week<1||week>20?"本学期范围外":"第"+week+"周 · 点按查看";
@@ -60,7 +55,7 @@ public class BaseWidgetProvider extends AppWidgetProvider {
   v.setViewVisibility(R.id.widget_content,View.VISIBLE);
   v.setViewVisibility(R.id.widget_header,View.VISIBLE);
   v.setViewVisibility(R.id.widget_status,View.GONE);
-  v.setViewVisibility(R.id.widget_bottom,View.VISIBLE);
+  v.setViewVisibility(R.id.widget_bottom,View.VISIBLE);String hitokoto=HitokotoClient.widgetLine(c);v.setTextViewText(R.id.widget_hitokoto,hitokoto);v.setViewVisibility(R.id.widget_hitokoto,hitokoto.isEmpty()?View.GONE:View.VISIBLE);
   v.setViewVisibility(R.id.widget_rows,View.VISIBLE);
   v.setViewVisibility(R.id.widget_title,list.isEmpty()?View.VISIBLE:View.GONE);
   v.setTextViewText(R.id.widget_title,week<1||week>20?"学期范围外":dayName+"没有课程");
@@ -88,6 +83,7 @@ public class BaseWidgetProvider extends AppWidgetProvider {
     v.setOnClickPendingIntent(rowIds[i],PendingIntent.getActivity(c,id*10+i+200000,courseOpen,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
    }
   }
+  if(!hitokoto.isEmpty()&&measuredHeight(c,v,w)>h){v.setViewVisibility(R.id.widget_hitokoto,View.GONE);}
   if(measuredHeight(c,v,w)>h){ // Teacher is the first optional field removed, globally.
    for(int i=0;i<count;i++)v.setTextViewText(infoIds[i],shown.get(i).time());
   }

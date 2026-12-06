@@ -1,0 +1,37 @@
+# ART Baseline Profile for Qingyuan Timetable (Miuix 0.9.5-rc04 OS4 Glass)
+# Pre-compiles hot launch, timetable layout, OS4 glass surfaces, blur, and navigation paths on install.
+
+HSPLcn/gdcp/timetable/ScheduleApplication;->**(**)**
+HSPLcn/gdcp/timetable/MainActivity;->**(**)**
+HSPLcn/gdcp/timetable/MainActivityKt;->**(**)**
+HSPLcn/gdcp/timetable/WidgetSettingsActivity;->**(**)**
+HSPLcn/gdcp/timetable/ScheduleData;->**(**)**
+HSPLcn/gdcp/timetable/ScheduleData$Course;->**(**)**
+HSPLcn/gdcp/timetable/SchoolData;->**(**)**
+HSPLcn/gdcp/timetable/CoursePalette;->**(**)**
+HSPLcn/gdcp/timetable/BackupData;->**(**)**
+HSPLcn/gdcp/timetable/CourseInput;->**(**)**
+HSPLcn/gdcp/timetable/AppRoute;->**(**)**
+HSPLcn/gdcp/timetable/AppRoute$**;->**(**)**
+
+# Miuix core, theme, OS4 glass, blur, nav, and preference hot paths
+HSPLtop/yukonga/miuix/kmp/basic/ScaffoldKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/basic/CardKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/basic/TextKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/theme/MiuixThemeKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/theme/ThemeController;->**(**)**
+HSPLtop/yukonga/miuix/kmp/glass/GlassTopAppBarKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/glass/GlassNavigationBarKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/glass/GlassFloatingActionButtonKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/glass/GlassTabRowKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/glass/GlassCardKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/glass/GlassBottomSheetKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/glass/GlassDialogButtonKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/glass/GlassDropdownPreferenceKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/glass/GlassTextFieldKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/glass/GlassIconButtonKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/blur/LayerBackdropKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/blur/LayerBackdropModifierKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/nav/core/NavDisplayKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/preference/ArrowPreferenceKt;->**(**)**
+HSPLtop/yukonga/miuix/kmp/preference/RadioButtonPreferenceKt;->**(**)**
