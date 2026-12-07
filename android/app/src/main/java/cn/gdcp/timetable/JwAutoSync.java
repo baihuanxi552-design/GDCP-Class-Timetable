@@ -31,7 +31,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.crypto.Cipher;
@@ -56,10 +58,53 @@ public final class JwAutoSync {
  private static final String PREF_FILE = "school";
  private static final String USER_AGENT =
    "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36";
- private static final long AUTO_COOLDOWN_MS = 6L * 60L * 60L * 1000L;
+ private static final long AUTO_COOLDOWN_MS = 5_000L;
  private static final int TIMEOUT_MS = 20_000;
  private static final AtomicBoolean BUSY = new AtomicBoolean(false);
  private static final Handler MAIN = new Handler(Looper.getMainLooper());
+ private static final AtomicLong TOAST_SEQ = new AtomicLong(0L);
+ private static final CopyOnWriteArrayList<ToastListener> TOAST_LISTENERS = new CopyOnWriteArrayList<>();
+ private static volatile long lastToastId = 0L;
+ private static volatile String lastToastMessage = null;
+ private static volatile boolean lastToastOngoing = false;
+ private static volatile boolean lastToastError = false;
+ private static volatile long lastToastTimeMs = 0L;
+
+ /** 应用内顶部 Toast 监听接口，所有回调均在主线程派发（不使用系统 Toast）。 */
+ public interface ToastListener {
+  void onToast(long id, String message, boolean ongoing, boolean isError);
+ }
+
+ public static void addToastListener(ToastListener listener) {
+  if (listener == null) return;
+  TOAST_LISTENERS.addIfAbsent(listener);
+  String recentMsg = lastToastMessage;
+  long age = System.currentTimeMillis() - lastToastTimeMs;
+  if (recentMsg != null && age >= 0L && age < 3_000L) {
+   final long id = lastToastId;
+   final boolean ongoing = lastToastOngoing;
+   final boolean isError = lastToastError;
+   MAIN.post(() -> listener.onToast(id, recentMsg, ongoing, isError));
+  }
+ }
+
+ public static void removeToastListener(ToastListener listener) {
+  if (listener != null) TOAST_LISTENERS.remove(listener);
+ }
+
+ private static void emitToast(String message, boolean ongoing, boolean isError) {
+  final long id = TOAST_SEQ.incrementAndGet();
+  lastToastId = id;
+  lastToastMessage = message;
+  lastToastOngoing = ongoing;
+  lastToastError = isError;
+  lastToastTimeMs = System.currentTimeMillis();
+  MAIN.post(() -> {
+   for (ToastListener listener : TOAST_LISTENERS) {
+    listener.onToast(id, message, ongoing, isError);
+   }
+  });
+ }
 
  /** 认证失败异常（如密码错误或需要验证码），触发熔断以避免频繁试错锁号。 */
  public static final class AuthException extends Exception {
@@ -276,7 +321,7 @@ public final class JwAutoSync {
   }, "jw-auto-login").start();
  }
 
- /** 供 MainActivity.onResume 调用：满足开启状态、有凭据、未熔断且超过 6 小时冷却时静默检查更新。 */
+ /** 供 MainActivity.onResume 调用：每次进入或回到前台立即静默检查更新（带 5 秒防抖）。 */
  public static void syncIfNeeded(Context c) {
   Context app = c.getApplicationContext();
   if (!isEnabled(app) || isAuthFailed(app) || !hasCredentials(app)) return;
@@ -286,11 +331,14 @@ public final class JwAutoSync {
   syncNow(app, false, null);
  }
 
- /** 立即执行或静默检查个人课表更新；manual=true 时忽略 6 小时冷却与认证熔断。 */
+ /** 立即执行或静默检查个人课表更新；manual=true 时忽略防抖与认证熔断。 */
  public static void syncNow(Context c, boolean manual, Runnable onDone) {
   final Context app = c.getApplicationContext();
   if (!isEnabled(app) || !hasCredentials(app)) {
-   if (manual) setMessage(app, "尚未开启记住密码自动同步，请先登录教务系统。");
+   if (manual) {
+    setMessage(app, "尚未开启记住密码自动同步，请先登录教务系统。");
+    emitToast("尚未开启记住密码自动同步，请先登录教务系统", false, true);
+   }
    if (onDone != null) MAIN.post(onDone);
    return;
   }
@@ -299,7 +347,10 @@ public final class JwAutoSync {
    return;
   }
   if (!BUSY.compareAndSet(false, true)) {
-   if (manual) setMessage(app, "正在同步教务系统，请稍候…");
+   if (manual) {
+    setMessage(app, "正在同步教务系统，请稍候…");
+    emitToast("正在同步教务课表，请稍候…", true, false);
+   }
    if (onDone != null) MAIN.post(onDone);
    return;
   }
@@ -308,6 +359,7 @@ public final class JwAutoSync {
     .putString("jwAutoSyncMessage", manual ? "正在后台登录并同步教务课表…" : "正在静默检查教务课表更新…")
     .putLong("jwAutoSyncTick", System.nanoTime())
     .apply();
+  emitToast(manual ? "正在同步教务课表…" : "正在自动同步课表…", true, false);
 
   new Thread(() -> {
    try {
@@ -336,8 +388,14 @@ public final class JwAutoSync {
         .putString("jwAutoSyncMessage", msg)
         .putLong("jwAutoSyncTick", System.nanoTime())
         .commit();
+      emitToast(
+        changed ? ("课表已自动更新（共 " + count + " 条排课）") : "课表已是最新，暂无变化",
+        false,
+        false
+      );
      } catch (Exception e) {
       setMessage(app, "课表校验或保存失败：" + e.getMessage());
+      emitToast("课表校验或保存失败", false, true);
      } finally {
       BUSY.set(false);
       notifyTick(app);
@@ -352,6 +410,7 @@ public final class JwAutoSync {
        .putString("jwAutoSyncMessage", msg)
        .putLong("jwAutoSyncTick", System.nanoTime())
        .commit();
+     emitToast("教务登录已失效，请重新验证", false, true);
      BUSY.set(false);
      notifyTick(app);
      if (onDone != null) onDone.run();
@@ -360,6 +419,7 @@ public final class JwAutoSync {
     final String msg = (manual ? "同步失败：" : "自动检查失败（下次打开重试）：") + formatError(e);
     MAIN.post(() -> {
      setMessage(app, msg);
+     emitToast("同步失败，已保留本地课表", false, true);
      BUSY.set(false);
      notifyTick(app);
      if (onDone != null) onDone.run();

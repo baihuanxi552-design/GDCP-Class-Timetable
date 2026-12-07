@@ -15,6 +15,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.SizeTransform
@@ -24,34 +25,41 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.width
@@ -61,6 +69,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlin.math.PI
@@ -97,6 +106,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -122,6 +132,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -225,6 +236,10 @@ class MainActivity : ComponentActivity() {
                 window.isNavigationBarContrastEnforced = false
             }
             MiuixTheme(controller = themeController) {
+                val windowBgArgb = MiuixTheme.colorScheme.background.toArgb()
+                SideEffect {
+                    window.decorView.setBackgroundColor(windowBgArgb)
+                }
                 LaunchedEffect(Unit) {
                     while (true) {
                         currentDate = LocalDate.now(ScheduleData.ZONE)
@@ -574,7 +589,32 @@ private fun TimetableRoot(
         closeSettings()
     }
 
-    Box(Modifier.fillMaxSize().onGloballyPositioned { rootOrigin = it.positionInRoot() }) {
+    var topToast by remember { mutableStateOf<TopToastState?>(null) }
+    var topToastVisible by remember { mutableStateOf(false) }
+
+    DisposableEffect(Unit) {
+        val toastListener = JwAutoSync.ToastListener { id, message, ongoing, isError ->
+            topToast = TopToastState(id = id, message = message, ongoing = ongoing, isError = isError)
+            topToastVisible = true
+        }
+        JwAutoSync.addToastListener(toastListener)
+        onDispose { JwAutoSync.removeToastListener(toastListener) }
+    }
+
+    LaunchedEffect(topToast?.id) {
+        val current = topToast ?: return@LaunchedEffect
+        delay(if (current.ongoing) 8_000L else 2_600L)
+        if (topToast?.id == current.id) {
+            topToastVisible = false
+        }
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MiuixTheme.colorScheme.background)
+            .onGloballyPositioned { rootOrigin = it.positionInRoot() },
+    ) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -725,9 +765,100 @@ private fun TimetableRoot(
                 SetupComplete(onFinish = {}, active = false)
             }
         }
+
+        TopInAppToast(
+            visible = topToastVisible,
+            state = topToast,
+            dark = dark,
+            modifier = Modifier.align(Alignment.TopCenter),
+        )
     }
 
 
+}
+
+private data class TopToastState(
+    val id: Long,
+    val message: String,
+    val ongoing: Boolean,
+    val isError: Boolean,
+)
+
+/** 软件内顶部胶囊 Toast（不使用系统 Toast），从屏幕最顶部平滑滑下并自动收回。 */
+@Composable
+private fun TopInAppToast(
+    visible: Boolean,
+    state: TopToastState?,
+    dark: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MiuixTheme.colorScheme
+    AnimatedVisibility(
+        visible = visible && state != null,
+        modifier = modifier.statusBarsPadding(),
+        enter = slideInVertically(
+            animationSpec = tween(300, easing = FastOutSlowInEasing),
+            initialOffsetY = { -it - 48 },
+        ) + fadeIn(tween(220, easing = FastOutSlowInEasing)),
+        exit = slideOutVertically(
+            animationSpec = tween(240, easing = FastOutSlowInEasing),
+            targetOffsetY = { -it - 48 },
+        ) + fadeOut(tween(180, easing = FastOutSlowInEasing)),
+    ) {
+        val item = state ?: return@AnimatedVisibility
+        val containerColor = when {
+            item.isError -> if (dark) Color(0xFF3E2226) else Color(0xFFFDECEE)
+            else -> colors.surfaceContainerHigh
+        }
+        val contentColor = when {
+            item.isError -> if (dark) Color(0xFFFFB4B8) else Color(0xFFB3261E)
+            else -> colors.onSurface
+        }
+        val dotColor = when {
+            item.isError -> Color(0xFFE5484D)
+            else -> colors.primary
+        }
+
+        // 外层留出充足阴影缓冲区域，防止 AnimatedVisibility 离屏合成层在滑入/滑出时裁切出方形阴影
+        Box(modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
+            Row(
+                modifier = Modifier
+                    .widthIn(max = 360.dp)
+                    .shadow(
+                        elevation = 6.dp,
+                        shape = CircleShape,
+                        clip = true,
+                        ambientColor = Color.Black.copy(alpha = if (dark) 0.30f else 0.12f),
+                        spotColor = Color.Black.copy(alpha = if (dark) 0.36f else 0.16f),
+                    )
+                    .background(containerColor, CircleShape)
+                    .border(
+                        width = 0.5.dp,
+                        color = colors.outline.copy(alpha = if (dark) 0.22f else 0.12f),
+                        shape = CircleShape,
+                    )
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(dotColor),
+                )
+                Text(
+                    text = item.message,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = contentColor,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -927,7 +1058,7 @@ private fun MainPagerScreen(
     val scheduleScrollBehavior = MiuixScrollBehavior()
     val aboutScrollBehavior = MiuixScrollBehavior()
     val backdropBg = MiuixTheme.colorScheme.background
-    val backdrop = rememberLayerBackdrop(backgroundColor = backdropBg)
+    val backdrop = key(backdropBg) { rememberLayerBackdrop(backgroundColor = backdropBg) }
 
     val navItems = remember {
         listOf(
@@ -943,6 +1074,7 @@ private fun MainPagerScreen(
     }
 
     Scaffold(
+        containerColor = backdropBg,
         topBar = {
             mainTransition.AnimatedContent(
                 modifier = Modifier.fillMaxWidth(),
@@ -1230,9 +1362,22 @@ private fun ScheduleTabPage(
     val hitokotoSource = remember(hitokotoRev) { HitokotoClient.source(context) }
 
     key(selectedCampus, courseRevision) {
+        val courseColorMap = rememberCourseColorMap(ScheduleData.COURSES, colors.primary, dark)
+        val coursePalette = remember(colors.primary, dark) { monetCoursePalette(colors.primary, dark) }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val defaultWide = maxWidth >= 600.dp || maxWidth >= maxHeight * 1.25f
             var wide by rememberSaveable { mutableStateOf(defaultWide) }
+            // 分离星期栏显隐状态与课表内容状态，实现“先收起/展开星期栏，再平移模糊切换课表”的连贯过渡
+            var contentWide by rememberSaveable { mutableStateOf(wide) }
+            LaunchedEffect(wide) {
+                if (wide && !contentWide) {
+                    delay(230)
+                    contentWide = true
+                } else if (!wide && contentWide) {
+                    delay(250)
+                    contentWide = false
+                }
+            }
 
             LazyColumn(
                 modifier = Modifier
@@ -1397,7 +1542,17 @@ private fun ScheduleTabPage(
                             modifier = Modifier.fillMaxWidth(),
                         )
 
-                        if (!wide) {
+                        AnimatedVisibility(
+                            visible = !wide,
+                            enter = expandVertically(
+                                animationSpec = tween(260, easing = FastOutSlowInEasing),
+                                expandFrom = Alignment.Top,
+                            ) + fadeIn(tween(200, delayMillis = 60, easing = FastOutSlowInEasing)),
+                            exit = shrinkVertically(
+                                animationSpec = tween(240, easing = FastOutSlowInEasing),
+                                shrinkTowards = Alignment.Top,
+                            ) + fadeOut(tween(180, easing = FastOutSlowInEasing)),
+                        ) {
                             Row(
                                 Modifier
                                     .fillMaxWidth()
@@ -1449,25 +1604,56 @@ private fun ScheduleTabPage(
 
                 item {
                     val scheduleTransition = updateTransition(
-                        Triple(week, day, wide),
+                        Triple(week, day, contentWide),
                         label = "schedule-content",
                     )
+                    val scheduleDensity = LocalDensity.current
+                    val scheduleBlurCache = remember(scheduleDensity) {
+                        TextBlurCache(with(scheduleDensity) { 10.dp.toPx() })
+                    }
                     var resizeOrder by remember { mutableIntStateOf(0) }
                     scheduleTransition.AnimatedContent(
                         modifier = Modifier.fillMaxWidth(),
                         transitionSpec = {
-                            val forward = targetState.first > initialState.first ||
-                                (targetState.first == initialState.first &&
-                                    (targetState.second > initialState.second ||
-                                        (!initialState.third && targetState.third)))
-                            scheduleLayeredTransition(forward, resizeOrder) { resizeOrder = it }
+                            val isModeSwitch = initialState.third != targetState.third
+                            if (isModeSwitch) {
+                                val dir = if (targetState.third) 1 else -1
+                                val enter = slideInHorizontally(
+                                    tween(420, easing = FastOutSlowInEasing),
+                                ) { dir * it / 3 } + fadeIn(
+                                    tween(380, easing = FastOutSlowInEasing),
+                                )
+                                val exit = slideOutHorizontally(
+                                    tween(360, easing = FastOutSlowInEasing),
+                                ) { -dir * it / 3 } + fadeOut(
+                                    tween(300, easing = FastOutSlowInEasing),
+                                )
+                                (enter togetherWith exit).apply {
+                                    targetContentZIndex = if (targetState.third) 1f else -1f
+                                } using SizeTransform(
+                                    clip = false,
+                                    sizeAnimationSpec = { _, _ -> tween(360, easing = FastOutSlowInEasing) },
+                                )
+                            } else {
+                                val forward = targetState.first > initialState.first ||
+                                    (targetState.first == initialState.first && targetState.second > initialState.second)
+                                scheduleLayeredTransition(forward, resizeOrder) { resizeOrder = it }
+                            }
                         },
                     ) { (shownWeek, shownDay, shownWide) ->
-                        val active = shownWeek == week && shownDay == day && shownWide == wide
+                        val active = shownWeek == week && shownDay == day && shownWide == contentWide
                         val from = scheduleTransition.currentState
                         val to = scheduleTransition.targetState
+                        val isModeSwitch = from.third != to.third
                         val forward = to.first > from.first ||
                             (to.first == from.first && (to.second > from.second || (!from.third && to.third)))
+                        val modeBlurProgress by transition.animateFloat(
+                            transitionSpec = { tween(380, easing = FastOutSlowInEasing) },
+                            label = "schedule-mode-blur",
+                        ) { state ->
+                            if (isModeSwitch && state != EnterExitState.Visible) 1f else 0f
+                        }
+                        val modeBlurEffect = if (isModeSwitch) scheduleBlurCache.effect(modeBlurProgress) else null
                         val contentDepth by transition.animateFloat(
                             transitionSpec = {
                                 tween(
@@ -1478,15 +1664,18 @@ private fun ScheduleTabPage(
                             },
                             label = "schedule-depth",
                         ) { state ->
-                            if ((forward && state == EnterExitState.PostExit) ||
-                                (!forward && state == EnterExitState.PreEnter)
+                            if (!isModeSwitch &&
+                                ((forward && state == EnterExitState.PostExit) ||
+                                    (!forward && state == EnterExitState.PreEnter))
                             ) 1f else 0f
                         }
                         Column(
                             Modifier
                                 .fillMaxWidth()
                                 .then(
-                                    if (contentDepth > 0f) {
+                                    if (modeBlurEffect != null) {
+                                        Modifier.graphicsLayer { renderEffect = modeBlurEffect }
+                                    } else if (contentDepth > 0f) {
                                         depthSurface(contentDepth, deviceCorners = false, castShadow = false)
                                     } else {
                                         Modifier
@@ -1496,43 +1685,58 @@ private fun ScheduleTabPage(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             if (shownWide) {
-                                WeeklyGrid(shownWeek, dark, onShowCourse)
+                                WeeklyGrid(shownWeek, today, dark, courseColorMap, coursePalette, onShowCourse)
                             } else {
                                 val courses = ScheduleData.courses(dateFor(shownWeek, shownDay))
                                 if (courses.isEmpty()) {
                                     GlassCard(
                                         modifier = Modifier.fillMaxWidth(),
                                         insideMargin = PaddingValues(24.dp),
+                                        colors = appGlassCardColors(),
                                     ) {
                                         Text("这一天没有排课。", color = colors.onSurfaceVariantSummary)
                                     }
                                 } else {
-                                    courses.forEach { course ->
-                                        Row(
-                                            Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    // 日课表与周课表保持一致的外层背景容器，切换更自然连贯
+                                    GlassCard(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        insideMargin = PaddingValues(14.dp),
+                                        colors = appGlassCardColors(),
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalArrangement = Arrangement.spacedBy(12.dp),
                                         ) {
-                                            Column(
-                                                Modifier
-                                                    .width(48.dp)
-                                                    .padding(top = 16.dp),
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                            ) {
-                                                Text(
-                                                    "${course.first}–${course.last}节",
-                                                    fontSize = 12.sp,
-                                                    color = colors.onSurfaceVariantSummary,
-                                                )
-                                                Text(
-                                                    course.startTime(),
-                                                    fontSize = 11.sp,
-                                                    color = colors.onSurfaceVariantSummary,
-                                                    modifier = Modifier.padding(top = 4.dp),
-                                                )
-                                            }
-                                            Box(Modifier.weight(1f)) {
-                                                CourseCard(course, dark, compact = false) {
-                                                    onShowCourse(course)
+                                            courses.forEach { course ->
+                                                val tone = courseColorMap[course.name.trim()]
+                                                    ?: fallbackCourseTone(course.name, coursePalette)
+                                                Row(
+                                                    Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                                ) {
+                                                    Column(
+                                                        Modifier
+                                                            .width(48.dp)
+                                                            .padding(top = 16.dp),
+                                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                                    ) {
+                                                        Text(
+                                                            "${course.first}–${course.last}节",
+                                                            fontSize = 12.sp,
+                                                            color = colors.onSurfaceVariantSummary,
+                                                        )
+                                                        Text(
+                                                            course.startTime(),
+                                                            fontSize = 11.sp,
+                                                            color = colors.onSurfaceVariantSummary,
+                                                            modifier = Modifier.padding(top = 4.dp),
+                                                        )
+                                                    }
+                                                    Box(Modifier.weight(1f)) {
+                                                        CourseCard(course, tone, compact = false) {
+                                                            onShowCourse(course)
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
@@ -1709,7 +1913,7 @@ private fun SettingsPage(
     val context = LocalContext.current
     val colors = MiuixTheme.colorScheme
     val scrollBehavior = MiuixScrollBehavior()
-    val backdrop = rememberLayerBackdrop(backgroundColor = colors.background)
+    val backdrop = key(colors.background) { rememberLayerBackdrop(backgroundColor = colors.background) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -1752,6 +1956,7 @@ private fun SettingsPage(
     }
 
     Scaffold(
+        containerColor = colors.background,
         topBar = {
             GlassTopAppBar(
                 title = "设置",
@@ -1976,7 +2181,7 @@ private fun CustomCoursePage(
     val context = LocalContext.current
     val colors = MiuixTheme.colorScheme
     val scrollBehavior = MiuixScrollBehavior()
-    val backdrop = rememberLayerBackdrop(backgroundColor = colors.background)
+    val backdrop = key(colors.background) { rememberLayerBackdrop(backgroundColor = colors.background) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -1990,6 +2195,7 @@ private fun CustomCoursePage(
     var revision by remember { mutableIntStateOf(0) }
 
     Scaffold(
+        containerColor = colors.background,
         topBar = {
             GlassTopAppBar(
                 title = "自助添加课程",
@@ -2274,28 +2480,22 @@ private fun DetailRow(label: String, value: String) {
     }
 }
 
-/** High-readability solid tinted course card (intentionally opaque for effortless scanning). */
+/** 高可读莫奈莫卡龙实色课程卡片（保持不透明与清晰文字对比度）。 */
 @Composable
 private fun CourseCard(
     course: ScheduleData.Course,
-    dark: Boolean,
+    tone: CourseTone,
     compact: Boolean,
     onClick: () -> Unit,
 ) {
-    val accent = Color(accents[colorIndex(course.name)])
-    val background = lerp(
-        if (dark) Color(0xFF202022) else Color.White,
-        accent,
-        if (dark) .17f else .12f,
-    )
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .semantics { role = Role.Button },
         insideMargin = PaddingValues(18.dp),
         colors = CardDefaults.defaultColors(
-            color = background,
-            contentColor = if (dark) Color(0xFFF0F0F0) else Color(0xFF202027),
+            color = tone.container,
+            contentColor = tone.onContainer,
         ),
         pressFeedbackType = PressFeedbackType.Sink,
         onClick = onClick,
@@ -2304,144 +2504,333 @@ private fun CourseCard(
             Modifier
                 .width(24.dp)
                 .height(3.dp)
-                .background(accent),
+                .background(tone.accent),
         )
         Text(
             course.displayName(),
             fontWeight = FontWeight.SemiBold,
             fontSize = if (compact) 15.sp else 16.sp,
+            color = tone.onContainer,
             modifier = Modifier.padding(top = 10.dp, bottom = 6.dp),
         )
         if (!compact && course.teacher.isNotBlank()) {
-            Text(course.teacher, fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp))
+            Text(
+                course.teacher,
+                fontSize = 13.sp,
+                color = tone.onContainer.copy(alpha = 0.82f),
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
         }
         if (course.room.isNotBlank()) {
-            Text(course.room, fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp))
+            Text(
+                course.room,
+                fontSize = 13.sp,
+                color = tone.onContainer.copy(alpha = 0.82f),
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
         }
-        Text(course.time(), fontSize = 13.sp)
+        Text(
+            course.time(),
+            fontSize = 13.sp,
+            color = tone.onContainer.copy(alpha = 0.78f),
+        )
     }
 }
 
+private data class GridCourseSlot(
+    val course: ScheduleData.Course,
+    val colIdx: Int,
+    val colCount: Int,
+)
+
+/** 将同一天内的课程按时间段重叠分组，冲突课程自动平分列宽，互不遮挡。 */
+private fun layoutDayCourses(courses: List<ScheduleData.Course>): List<GridCourseSlot> {
+    if (courses.isEmpty()) return emptyList()
+    val sorted = courses.sortedWith(compareBy<ScheduleData.Course> { it.first }.thenBy { it.last })
+    val result = mutableListOf<GridCourseSlot>()
+    var cluster = mutableListOf<ScheduleData.Course>()
+    var clusterEnd = 0
+    fun flushCluster() {
+        if (cluster.isEmpty()) return
+        val columnEnds = mutableListOf<Int>()
+        val assignedCols = IntArray(cluster.size)
+        cluster.forEachIndexed { idx, c ->
+            var placed = -1
+            for (col in columnEnds.indices) {
+                if (columnEnds[col] < c.first) {
+                    columnEnds[col] = c.last
+                    placed = col
+                    break
+                }
+            }
+            if (placed == -1) {
+                placed = columnEnds.size
+                columnEnds.add(c.last)
+            }
+            assignedCols[idx] = placed
+        }
+        val totalCols = columnEnds.size.coerceAtLeast(1)
+        cluster.forEachIndexed { idx, c ->
+            result.add(GridCourseSlot(c, assignedCols[idx], totalCols))
+        }
+        cluster = mutableListOf()
+    }
+    for (c in sorted) {
+        if (cluster.isEmpty() || c.first <= clusterEnd) {
+            cluster.add(c)
+            if (c.last > clusterEnd) clusterEnd = c.last
+        } else {
+            flushCluster()
+            cluster.add(c)
+            clusterEnd = c.last
+        }
+    }
+    flushCluster()
+    return result
+}
+
+private val gridRoomParensRegex = Regex("[（(][^）)]*[）)]")
+private val gridRoomDashRegex = Regex("\\s*[-—]+\\s*")
+
+/** 为紧凑周课表精简教室名称，完整教室在课程详情页查看。 */
+private fun shortRoomForGrid(room: String): String {
+    val trimmed = room.trim()
+    if (trimmed.isEmpty()) return ""
+    val compact = trimmed
+        .replace(gridRoomParensRegex, "")
+        .replace("楼", "")
+        .replace(gridRoomDashRegex, "")
+        .replace(Regex("\\s+"), "")
+    return compact.ifEmpty { trimmed }
+}
+
+/** 一页全览周课表：左侧时间轴 + 周一至周日七列等宽紧凑网格。 */
 @Composable
 private fun WeeklyGrid(
     week: Int,
+    today: LocalDate,
     dark: Boolean,
+    courseColorMap: Map<String, CourseTone>,
+    coursePalette: List<CourseTone>,
     onCourse: (ScheduleData.Course) -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val gridWidth = if (maxWidth >= 560.dp) maxWidth else 840.dp
-        val columnWidth = (gridWidth - 84.dp - 32.dp - 6.dp * 7) / 7
-        val small = columnWidth < 120.dp
-        Column(
-            Modifier
-                .horizontalScroll(rememberScrollState())
-                .width(gridWidth)
-                .padding(horizontal = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    "节次",
-                    Modifier
-                        .width(84.dp)
-                        .padding(start = 6.dp, top = 12.dp, end = 6.dp),
-                    fontSize = 11.sp,
-                )
-                (1..7).forEach { d ->
+    val weekDates = remember(week) { (1..7).map { dateFor(week, it) } }
+    val weekMonday = weekDates.first()
+    val weekSlotsByDay = remember(week, ScheduleData.COURSES) {
+        weekDates.map { d -> layoutDayCourses(ScheduleData.courses(d)) }
+    }
+    val maxPeriod = remember(weekSlotsByDay) {
+        maxOf(10, weekSlotsByDay.flatten().maxOfOrNull { it.course.last } ?: 10).coerceAtMost(12)
+    }
+    val timeAxisWidth = 34.dp
+    val slotHeight = 56.dp
+    val totalHeight = slotHeight * maxPeriod
+    val gridLineColor = colors.outline.copy(alpha = if (dark) 0.14f else 0.10f)
+
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        insideMargin = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+        colors = appGlassCardColors(),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // 顶部表头：左侧月份 + 周一到周日日期（当天高亮）
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier.width(timeAxisWidth),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = "${weekMonday.monthValue}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        style = centeredTextStyle,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    Text(
+                        text = "月",
+                        fontSize = 9.sp,
+                        color = colors.onSurfaceVariantSummary,
+                        style = centeredTextStyle,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+                weekDates.forEachIndexed { idx, dDate ->
+                    val isToday = dDate == today
                     Column(
-                        Modifier
-                            .width(columnWidth)
-                            .padding(vertical = 10.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(vertical = 2.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        Text("周${days[d - 1]}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, style = centeredTextStyle, maxLines = 1)
                         Text(
-                            dateText(dateFor(week, d)),
+                            text = "周${days[idx]}",
+                            fontSize = 11.sp,
+                            fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (isToday) colors.primary else colors.onSurface,
+                            style = centeredTextStyle,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                        Text(
+                            text = if (isToday) "今天" else "${dDate.monthValue}-${dDate.dayOfMonth}",
                             fontSize = 10.sp,
-                            color = colors.onSurfaceVariantSummary,
+                            fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (isToday) colors.primary else colors.onSurfaceVariantSummary,
+                            style = centeredTextStyle,
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
                 }
             }
-            (1..12 step 2).forEach { section ->
-                Row(
-                    Modifier.height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Column(
-                        Modifier
-                            .width(84.dp)
-                            .padding(start = 6.dp, top = 12.dp, end = 6.dp),
-                    ) {
-                        Text("$section–${section + 1}节", fontSize = 11.sp)
-                        Text(
-                            if (section == 3) "10:10 / 10:30\n11:35 / 11:55"
-                            else ScheduleData.STARTS[section - 1] + "\n" + ScheduleData.ENDS[section],
-                            fontSize = 10.sp,
-                            color = colors.onSurfaceVariantSummary,
-                        )
-                    }
-                    (1..7).forEach { d ->
+
+            // 主体区域：左侧节次时间轴 + 右侧七列网格与跨节课程块
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.width(timeAxisWidth)) {
+                    (1..maxPeriod).forEach { p ->
                         Column(
-                            Modifier
-                                .width(columnWidth)
-                                .heightIn(min = 96.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(slotHeight),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
                         ) {
-                            val list = ScheduleData.courses(dateFor(week, d))
-                                .filter { it.first in section..section + 1 }
-                            if (list.isEmpty()) {
-                                GlassCard(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(96.dp),
-                                ) {}
-                            }
-                            list.forEach { c ->
-                                val accent = Color(accents[colorIndex(c.name)])
-                                val bg = lerp(
-                                    if (dark) Color(0xFF202022) else Color.White,
-                                    accent,
-                                    if (dark) .17f else .12f,
-                                )
-                                Card(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .semantics {
-                                            role = Role.Button
-                                            contentDescription = "${c.name}，${c.room}，${c.time()}"
-                                        },
-                                    insideMargin = PaddingValues(if (small) 10.dp else 14.dp),
-                                    colors = CardDefaults.defaultColors(
-                                        color = bg,
-                                        contentColor = if (dark) Color(0xFFF0F0F0) else Color(0xFF202027),
-                                    ),
-                                    pressFeedbackType = PressFeedbackType.Sink,
-                                    onClick = { onCourse(c) },
-                                ) {
-                                    Text(
-                                        c.displayName(),
-                                        fontSize = if (small) 11.sp else 14.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
-                                    Text(
-                                        c.room,
-                                        fontSize = if (small) 10.sp else 12.sp,
-                                        modifier = Modifier.padding(top = 6.dp),
-                                    )
-                                    if (!small && c.teacher.isNotBlank()) {
-                                        Text(
-                                            c.teacher,
-                                            fontSize = 12.sp,
-                                            modifier = Modifier.padding(top = 4.dp),
-                                        )
+                            Text(
+                                text = ScheduleData.STARTS[p - 1],
+                                fontSize = 8.5.sp,
+                                lineHeight = 10.sp,
+                                color = colors.onSurfaceVariantSummary,
+                                style = centeredTextStyle,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                            Text(
+                                text = "$p",
+                                fontSize = 12.sp,
+                                lineHeight = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                style = centeredTextStyle,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                            Text(
+                                text = ScheduleData.ENDS[p - 1],
+                                fontSize = 8.5.sp,
+                                lineHeight = 10.sp,
+                                color = colors.onSurfaceVariantSummary,
+                                style = centeredTextStyle,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(totalHeight),
+                ) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val stroke = 0.5.dp.toPx()
+                        val colW = size.width / 7f
+                        val rowH = size.height / maxPeriod
+                        for (c in 0..7) {
+                            val x = colW * c
+                            drawLine(gridLineColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = stroke)
+                        }
+                        for (r in 0..maxPeriod) {
+                            val y = rowH * r
+                            drawLine(gridLineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = stroke)
+                        }
+                    }
+
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        weekSlotsByDay.forEach { daySlots ->
+                            BoxWithConstraints(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
+                            ) {
+                                val dayWidth = maxWidth
+                                daySlots.forEach { slot ->
+                                    val c = slot.course
+                                    val startPeriod = c.first.coerceIn(1, maxPeriod)
+                                    val endPeriod = c.last.coerceIn(startPeriod, maxPeriod)
+                                    val span = endPeriod - startPeriod + 1
+                                    val blockWidth = dayWidth / slot.colCount
+                                    val tone = courseColorMap[c.name.trim()]
+                                        ?: fallbackCourseTone(c.name, coursePalette)
+                                    val bg = tone.container
+                                    val textColor = tone.onContainer
+                                    val shortRoom = shortRoomForGrid(c.room)
+
+                                    Box(
+                                        modifier = Modifier
+                                            .offset(
+                                                x = blockWidth * slot.colIdx,
+                                                y = slotHeight * (startPeriod - 1),
+                                            )
+                                            .width(blockWidth)
+                                            .height(slotHeight * span)
+                                            .padding(horizontal = 1.5.dp, vertical = 1.5.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(bg)
+                                            .semantics {
+                                                role = Role.Button
+                                                contentDescription = "${c.name}，${c.room}，${c.time()}"
+                                            }
+                                            .clickable { onCourse(c) }
+                                            .padding(horizontal = 2.dp, vertical = 3.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                                        ) {
+                                            Text(
+                                                text = c.displayName(),
+                                                fontSize = 10.sp,
+                                                lineHeight = 11.5.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = textColor,
+                                                textAlign = TextAlign.Center,
+                                                maxLines = if (span >= 2) 3 else 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            if (span >= 2 && c.teacher.isNotBlank()) {
+                                                Text(
+                                                    text = c.teacher,
+                                                    fontSize = 8.5.sp,
+                                                    lineHeight = 10.sp,
+                                                    color = textColor.copy(alpha = 0.82f),
+                                                    textAlign = TextAlign.Center,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                            if (shortRoom.isNotEmpty()) {
+                                                Text(
+                                                    text = shortRoom,
+                                                    fontSize = 8.5.sp,
+                                                    lineHeight = 10.sp,
+                                                    color = textColor.copy(alpha = 0.86f),
+                                                    textAlign = TextAlign.Center,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                        }
                                     }
-                                    Text(
-                                        c.time(),
-                                        fontSize = if (small) 9.sp else 11.sp,
-                                        modifier = Modifier.padding(top = 5.dp),
-                                    )
                                 }
                             }
                         }

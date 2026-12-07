@@ -8,8 +8,8 @@
 
 - 在线使用：<https://baihuanxi552-design.github.io/GDCP-Class-Timetable/>
 - Android 下载：<https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/latest>
-- 当前已发布版本：网页 3.3.2；Android 3.2.36
-- Android 源码版本：3.2.36（minSdk 33 / targetSdk 35），支持 Miuix 0.9.5-rc04 动态主题、首页与桌面小部件「一言」及加密教务自动同步；正式版使用原签名可覆盖安装。
+- 当前已发布版本：网页 3.3.2；Android 3.2.37
+- Android 源码版本：3.2.37（minSdk 33 / targetSdk 35），支持日/周课表两阶段平移模糊切换、一页全览紧凑周课表、莫奈 12 色课程避重配色、进/回前台自动静默同步与顶部应用内胶囊 Toast；正式版使用原签名可覆盖安装。
 
 ## 功能
 

@@ -3,6 +3,7 @@ package cn.gdcp.timetable
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import top.yukonga.miuix.kmp.basic.CardColors
 import top.yukonga.miuix.kmp.glass.GlassCardDefaults
@@ -112,14 +113,16 @@ object ThemeSettings {
     }
 }
 
+/** 全应用统一卡片容器颜色：始终基于当前活跃主题的 background / surfaceContainer 派生，避免写死色值导致主题色不一致。 */
 @Composable
 fun appGlassCardColors(): CardColors {
     val colors = MiuixTheme.colorScheme
-    if (MiuixTheme.isDynamicColor) return GlassCardDefaults.colors()
     val isDark = colors.background.luminance() < 0.5f
-    return if (isDark) {
-        GlassCardDefaults.colors(color = colors.onSurfaceContainer.copy(alpha = 0.11f))
+    val container = colors.surfaceContainer
+    val cardColor = if (container != colors.background && container.alpha >= 0.99f) {
+        container
     } else {
-        GlassCardDefaults.colors(color = Color(0xFFF2F3F6))
+        lerp(colors.background, colors.onBackground, if (isDark) 0.09f else 0.045f)
     }
+    return GlassCardDefaults.colors(color = cardColor)
 }

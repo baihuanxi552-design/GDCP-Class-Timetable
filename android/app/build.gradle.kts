@@ -26,8 +26,8 @@ android {
         applicationId = "cn.gdcp.timetable"
         minSdk = 33
         targetSdk = 35
-        versionCode = 83
-        versionName = "3.2.36"
+        versionCode = 84
+        versionName = "3.2.37"
     }
 
     testOptions {
