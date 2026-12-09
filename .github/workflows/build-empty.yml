@@ -43,7 +43,7 @@ jobs:
           PY
       - name: Compile Release and run checks
         working-directory: android
-        run: bash gradlew assembleRelease assembleDebug testDebugUnitTest --no-daemon
+        run: bash gradlew assembleRelease assembleDebug testDebugUnitTest --no-daemon -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8"
       - name: Verify unsigned APK contains no bundled timetable
         run: |
           python - <<'PY'
