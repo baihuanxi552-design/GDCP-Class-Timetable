@@ -60,7 +60,7 @@ android {
 }
 
 dependencies {
-    val miuixVersion = "0.9.5-rc04"
+    val miuixVersion = "0.9.5-rc05"
 
     implementation("top.yukonga.miuix.kmp:miuix-ui:$miuixVersion")
     implementation("top.yukonga.miuix.kmp:miuix-preference:$miuixVersion")
