@@ -82,6 +82,6 @@ dependencies {
     implementation(compose.ui)
     implementation(compose.runtime)
 
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("junit:junit:4.13.2")
 }
