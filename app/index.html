@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="个人课表 Android 应用。预览广交、广大两校的日周课表、同步提醒和桌面小部件，下载广交版 3.2.44。广大版需激活，仅提供界面预览。">
+  <meta property="og:title" content="个人课表 · 一门课，一种颜色">
+  <meta property="og:description" content="同一门课，换了时间和教室也认得出来。查看广交和广大界面，下载广交 Android 版。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/app/">
+  <meta property="og:image" content="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/app/assets/widget-sat.png">
+  <link rel="canonical" href="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/app/">
+  <link rel="icon" href="assets/calendar.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+  <title>个人课表 · 广交与广大 Android 版</title>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#preview">跳到应用预览</a>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+  <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+<header class="top wrap">
+  <a href="#preview" class="brand"><img src="assets/calendar.svg" width="32" height="32" alt="">个人课表</a>
+  <nav aria-label="页面导航">
+    <a href="#widgets">桌面小部件</a>
+    <a href="#guide">使用说明</a>
+    <a class="web" href="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/">广交网页版 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </nav>
+</header>
+<main class="wrap">
+  <section id="preview" class="hero" aria-labelledby="heading">
+    <div class="copy">
+      <p class="eyebrow">Android<span>·</span><span id="school-name">广东交通职业技术学院</span></p>
+      <h1 id="heading">一门课，一种颜色</h1>
+      <p class="intro">周一的英语课是蓝色，思政实践课是绿色。周二换了教室，英语课仍然是蓝色。</p>
+      <div class="schools" role="group" aria-label="选择学校版本">
+        <button type="button" data-school="gdcp" aria-pressed="true">广交 <span>3.2.44</span></button>
+        <button type="button" data-school="gzhu" aria-pressed="false">广大 <span>1.2.2</span></button>
+      </div>
+      <div class="views" role="group" aria-label="切换应用截图">
+        <button type="button" data-view="week" aria-pressed="true">浅色周课表</button>
+        <button type="button" data-view="week-dark" aria-pressed="false">深色周课表</button>
+        <button type="button" data-view="ask" aria-pressed="false">同步提醒</button>
+        <button type="button" data-view="options" aria-pressed="false">隐藏时长</button>
+      </div>
+      <div class="example" data-mode="week" id="example" aria-live="polite" aria-atomic="true">
+        <div class="swatches">
+          <div><strong id="a-title">综合英语</strong><span id="a-info">周一 · 第 3–4 节</span></div>
+          <div><strong id="b-title">思想政治教育实践课</strong><span id="b-info">周一 · 第 7–8 节</span></div>
+        </div>
+        <p id="explainer">同一学期按课名分配颜色。日课表、周课表和桌面小部件都能区分不同课程。</p>
+      </div>
+      <div class="access">
+        <div id="gdcp-access">
+          <div class="actions">
+            <a id="apk" class="primary" href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/android-v3.2.44/Personal-Timetable-3.2.44.apk" download="Personal-Timetable-3.2.44.apk">
+              <svg aria-hidden="true"><use href="#download"/></svg>下载广交版 APK
+            </a>
+            <a class="textlink" href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/tag/android-v3.2.44">版本说明 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+          <p class="meta">Android 13 及以上<span>·</span>3.35 MiB<span>·</span>2026 年 12 月 20 日</p>
+        </div>
+        <div id="gzhu-access" hidden>
+          <p class="restricted"><svg aria-hidden="true"><use href="#lock"/></svg>广大版需要激活</p>
+          <p class="meta">仅供界面预览，本站不提供广大版安装包和激活码。</p>
+        </div>
+      </div>
+      <noscript>当前显示广交版示例。开启 JavaScript 后可切换学校和预览内容。广大版需要激活，仅展示界面。</noscript>
+    </div>
+    <figure class="viewer">
+      <button type="button" class="phone" id="phone" aria-label="放大查看广交版浅色周课表">
+        <img id="screen" src="assets/gdcp-week.png" width="720" height="1560" alt="广交版第 17 周课程示例，综合英语为蓝色，思政实践课为绿色" fetchpriority="high">
+      </button>
+      <figcaption><button id="enlarge" type="button"><svg aria-hidden="true"><use href="#expand"/></svg><span id="caption">广交版 · 浅色周课表</span><span>示例</span></button></figcaption>
+    </figure>
+  </section>
+  <section id="widgets" class="widget-section" aria-labelledby="widget-title">
+    <p class="eyebrow">桌面小部件</p>
+    <h2 id="widget-title">今天没课，也知道下次几点上课</h2>
+    <p class="sub">有课时看当天安排。最后一节课结束后，点一下就能撒花，卡片会一直留到午夜。</p>
+    <div class="widget-grid">
+      <figure><img loading="lazy" width="340" height="355" src="assets/widget-free.png" alt="工作日无课，明天 8 点半上工程制图"><figcaption><strong>工作日无课</strong><span>点开看下次上课那天</span></figcaption></figure>
+      <figure><img loading="lazy" width="340" height="355" src="assets/widget-done.png" alt="今天的课上完啦，点按撒花，下周一 8 点半上高等数学"><figcaption><strong>今天已下课</strong><span>撒花后保留今天的卡片</span></figcaption></figure>
+      <figure><img loading="lazy" width="340" height="355" src="assets/widget-sat.png" alt="周六没有课，绿色湖面上有一艘帆船"><figcaption><strong>周六休息</strong><span>一片湖光，睡到自然醒</span></figcaption></figure>
+      <figure><img loading="lazy" width="340" height="355" src="assets/widget-sun.png" alt="周日没有课，紫色晚霞下方提示明天的课程"><figcaption><strong>周日休息</strong><span>看看明早的第一节课</span></figcaption></figure>
+    </div>
+    <p class="note">周末有课或补课时，照常显示当天课程。这里展示的是模拟课表。</p>
+  </section>
+  <section id="guide" class="guide" aria-labelledby="guide-title">
+    <div><p class="eyebrow">使用说明</p><h2 id="guide-title">从第一节课开始</h2><p class="guide-intro">广交版可以直接下载安装。广州大学版需要激活，这里只展示界面。</p></div>
+    <div class="questions">
+      <details open>
+        <summary>广交版怎么安装或升级？</summary>
+        <p>在 Android 13 或更新的手机上下载广交 APK，打开文件并按系统提示安装。已安装同签名旧版可直接覆盖升级，建议先在设置中导出备份。</p>
+        <p><a href="#preview" id="back-to-download">回到广交版下载</a>　<a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/android-v3.2.44/Personal-Timetable-3.2.44-SHA256SUMS.txt">SHA-256 校验文件</a></p>
+      </details>
+      <details>
+        <summary>怎么导入课表或添加自己的课？</summary>
+        <p>广交版首次打开时先选校区，再登录学校教务系统导入个人课表。需要验证码时，可改用应用内的网页手动登录。也可以跳过绑定，点课表右下角的“＋”添加课程。同步教务课表会保留自建课程。</p>
+      </details>
+      <details>
+        <summary>不想每次打开都被提醒，怎么设置？</summary>
+        <p>在“隐藏本条消息”里选择仅这次、1 小时、6 小时、1 天、3 天、7 天或永久，再点“立即同步”或“暂不同步”。选“仅这次”下次打开仍会询问。隐藏期间，已开启自动同步的账号在打开应用时仍按至少 6 小时的间隔检查更新。</p>
+        <p>想重新显示提醒，可以到“关于 → 设置 → 基础设置 → 恢复同步提醒”。从桌面小部件查看课程或撒花时不会被打断。</p>
+      </details>
+      <details>
+        <summary>账号和课表数据保存在什么地方？</summary>
+        <p>本页只展示示例，不需要登录。广交版使用学校教务服务验证账号，同步凭据和会话通过 Android 密钥库在设备上加密保存。应用内手动登录页会保留网页登录状态。清除保存的账号密码后，已导入的课表仍然保留。</p>
+        <p>导出的备份包含课表、校区和自建课程，不含登录密码或会话。请妥善保管备份文件。开启“一言”时，应用会向一言服务获取短句。</p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer class="wrap footer">
+  <div><strong>个人课表</strong><p>独立开发的课表工具，课程变动请以学校教务系统为准。</p></div>
+  <nav aria-label="项目链接"><a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable">GitHub</a><a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/android-v3.2.44/Personal-Timetable-3.2.44-source.zip">广交版源码</a><a href="#preview">回到顶部 ↑</a></nav>
+</footer>
+<dialog id="zoom" aria-labelledby="zoom-title">
+  <div class="zoom-bar"><strong id="zoom-title">界面预览</strong><button type="button" id="close" aria-label="关闭大图" autofocus><svg aria-hidden="true"><use href="#close-icon"/></svg></button></div>
+  <img id="zoom-image" width="720" height="1560" alt="">
+</dialog>
+</body>
+</html>
