@@ -1,4 +1,25 @@
 import SwiftUI
+import TimetableControls
+
+private struct MiuixTabs: UIViewControllerRepresentable {
+    let weeks: Bool
+    @Binding var index: Int
+
+    func makeCoordinator() -> TimetableTabs {
+        TimetableTabs(weeks: weeks) { value in
+            index = value.intValue
+        }
+    }
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        context.coordinator.selected = Int32(index)
+        return context.coordinator.controller()
+    }
+
+    func updateUIViewController(_ controller: UIViewController, context: Context) {
+        context.coordinator.selected = Int32(index)
+    }
+}
 
 struct TimetableView: View {
     @EnvironmentObject private var store: ScheduleStore
@@ -53,32 +74,23 @@ struct TimetableView: View {
     }
 
     private func header(week: Int, day: Int, today: Int) -> some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 12) {
-                Menu {
-                    ForEach(1...20, id: \.self) { w in
-                        Button("第 \(w) 周 · \(Term.label(Term.date(week: w, day: 1)))") {
-                            selection = (w - 1) * 7 + day - 1
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 5) {
-                        Text("第 \(week) 周").font(.title3.bold())
-                        Image(systemName: "chevron.down").font(.caption.bold())
-                    }
-                }
-                .accessibilityIdentifier("weekMenu")
-                Spacer()
-                Picker("课表视图", selection: $weekly) {
-                    Text("日课表").tag(false)
-                    Text("周课表").tag(true)
-                }.pickerStyle(.segmented).frame(maxWidth: 162)
-            }
+        VStack(spacing: 5) {
+            MiuixTabs(weeks: false, index: Binding(
+                get: { weekly ? 1 : 0 },
+                set: { weekly = $0 == 1 }
+            ))
+            .frame(height: 46)
+            MiuixTabs(weeks: true, index: Binding(
+                get: { week - 1 },
+                set: { selection = $0 * 7 + (selection ?? min(139, max(0, Term.offset(Date())))) % 7 }
+            ))
+            .frame(height: 46)
             HStack(spacing: 8) {
                 Button { selection = (week - 2) * 7 + day - 1 } label: {
                     Label("上周", systemImage: "chevron.left")
                 }.disabled(week == 1)
                 Spacer()
+                Text("第 \(week) 周")
                 Text(store.schedule.campus.name)
                 Text("·")
                 Text(Term.label(Term.date(week: week, day: 1), compact: true) + " – " +

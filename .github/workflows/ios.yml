@@ -11,7 +11,7 @@ permissions:
 jobs:
   ios:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 55
     defaults:
       run:
         working-directory: ios
@@ -33,6 +33,10 @@ jobs:
           print(sorted(phones, key=lambda p: (p[0], p[1]["name"].endswith("Pro")), reverse=True)[0][1]["udid"])')
           echo "SIMULATOR=$device" >> "$GITHUB_ENV"
           xcrun simctl boot "$device" || xcrun simctl bootstatus "$device" -b
+      - name: Compile Miuix for iPhone and Simulator
+        run: |
+          export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+          bash prepare-miuix.sh
       - name: Compile unsigned iPhone app
         run: |
           set -euo pipefail

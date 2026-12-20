@@ -26,11 +26,15 @@ final class TimetableUITests: XCTestCase {
         let card = app.buttons["dayCard"].firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         capture("02-day")
-        let switcher = app.segmentedControls.firstMatch
-        switcher.buttons.element(boundBy: 1).tap()
+        let tabs = app.navigationBars.firstMatch.frame.maxY + 33
+        func tapTab(_ fraction: CGFloat) {
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: app.frame.width * fraction, dy: tabs)).tap()
+        }
+        tapTab(0.69)
         XCTAssertTrue(app.buttons["weekday-1"].waitForExistence(timeout: 8))
         capture("03-week")
-        switcher.buttons.element(boundBy: 0).tap()
+        tapTab(0.31)
         XCTAssertTrue(card.waitForExistence(timeout: 8))
         card.tap()
         let edit = app.buttons["editCourse"]
