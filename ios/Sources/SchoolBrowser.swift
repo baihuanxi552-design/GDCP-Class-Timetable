@@ -26,7 +26,7 @@ enum SchoolPage {
         \(parser)
         return JSON.stringify(await globalThis.GDCPParser.collect(document));
         """
-        let value = try await web.callAsyncJavaScript(code, arguments: [:], in: nil, in: .defaultClient)
+        let value = try await web.callAsyncJavaScript(code, arguments: [:], in: nil, contentWorld: .defaultClient)
         guard let text = value as? String, allows(web.url, forImport: true) else {
             throw ScheduleError("请返回学校个人课表页面重试。")
         }
