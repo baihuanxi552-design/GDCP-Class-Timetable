@@ -17,6 +17,7 @@ class TimetableTabs(private val weeks: Boolean, private val onSelect: (Int) -> U
     var selected by mutableIntStateOf(0)
     private val labels = if (weeks) (1..20).map { "第 $it 周" } else listOf("日课表", "周课表")
 
+    @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
     fun controller() = ComposeUIViewController(configure = { opaque = false }) {
         MiuixTheme(colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
