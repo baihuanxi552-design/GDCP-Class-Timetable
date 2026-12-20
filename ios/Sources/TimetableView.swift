@@ -90,7 +90,7 @@ struct TimetableView: View {
                     Label("上周", systemImage: "chevron.left")
                 }.disabled(week == 1)
                 Spacer()
-                Text("第 \(week) 周")
+                Text("第 \(week) 周").accessibilityIdentifier("activeWeek")
                 Text(store.schedule.campus.name)
                 Text("·")
                 Text(Term.label(Term.date(week: week, day: 1), compact: true) + " – " +
