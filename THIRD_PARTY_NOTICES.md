@@ -28,6 +28,13 @@ Android APK 内的归属文本位于 `android/app/src/main/assets/THIRD_PARTY_NO
 
 依赖版本的最终权威来源是 `android/build.gradle.kts`、`android/app/build.gradle.kts` 和 Gradle 解析结果。更新依赖时应同步核对并更新本文件。
 
+## iOS 版
+
+- [Miuix 0.9.5-rc06](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc06)，Apache-2.0。日周课表和教学周选择使用 `miuix-ui` 提供的 TabRow。
+- [Kotlin 2.5.0](https://github.com/JetBrains/kotlin) 与 [Compose Multiplatform 1.13.0](https://github.com/JetBrains/compose-multiplatform)，Apache-2.0。依赖版本见 [构建文件](ios/Miuix/build.gradle.kts)。
+- [Skia](https://skia.googlesource.com/skia/+/main/LICENSE) 由 Skiko 提供图形渲染。许可随 iOS 应用资源分发。
+- 课表解析脚本沿用本项目广交 Android 3.2.44 版本。安装教程链接的外部程序不会打包进应用。
+
 ## 独立实现的参考
 
 Android 欢迎引导移植了 HyperCeiler 的 glow.glsl、默认参数及时间轴，由 Compose 改写绘制与生命周期；使用个人课表图标与品牌。着色器及衍生部分按上游 AGPL-3.0 提供，完整说明见 `android/app/src/main/assets/HYPERCEILER-NOTICE.txt`。来源与差异记录在 [android/WELCOME-ANIMATION.md](android/WELCOME-ANIMATION.md)。
