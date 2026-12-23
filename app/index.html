@@ -12,9 +12,9 @@
   <meta property="og:image" content="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/app/assets/widget-sat.png">
   <link rel="canonical" href="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/app/">
   <link rel="icon" href="assets/calendar.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css?v=ios-gallery-1">
   <title>个人课表 · 广交 Android 与 iOS 版、广大 Android 版预览</title>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=ios-gallery-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#preview">跳到应用预览</a>
@@ -28,7 +28,7 @@
 <header class="top wrap">
   <a href="#preview" class="brand"><img src="assets/calendar.svg" width="32" height="32" alt="">个人课表</a>
   <nav aria-label="页面导航">
-    <a class="ios-link" href="#ios">iOS 下载</a>
+    <a class="ios-link" href="#ios">iOS 截图与下载</a>
     <a href="#widgets">桌面小部件</a>
     <a href="#guide">Android 说明</a>
     <a class="web" href="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/">广交网页版 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -66,6 +66,7 @@
             <a class="textlink" href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/tag/android-v3.2.44">版本说明 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
           <p class="meta">Android 13 及以上<span>·</span>3.35 MiB<span>·</span>2026 年 12 月 20 日</p>
+          <a class="textlink" href="#ios">查看 iPhone 截图与下载 ↓</a>
         </div>
         <div id="gzhu-access" hidden>
           <p class="restricted"><svg aria-hidden="true"><use href="#lock"/></svg>广大版需要激活</p>
@@ -86,6 +87,29 @@
       <p class="eyebrow">iOS 1.0.0<span>·</span>广东交通职业技术学院</p>
       <h2 id="ios-title">在 iPhone 上看课表</h2>
       <p class="intro">日课表看下一节课，周课表看整周安排。在第 1–20 周之间切换，提前看下周的课。</p>
+      <div class="ios-gallery" id="ios-views" role="group" aria-label="iOS 界面截图">
+        <p><strong>iOS 界面截图</strong><span>iPhone 模拟器 · 点击放大</span></p>
+        <a href="assets/ios-welcome.png" data-ios="welcome" aria-label="查看欢迎页原图">
+          <img src="assets/ios-welcome.png" width="1206" height="2622" alt="清远校区欢迎页，可从学校或文件导入课表">
+          <span>欢迎页</span>
+        </a>
+        <a href="assets/ios-day.png" data-ios="day" aria-label="查看日课表原图">
+          <img src="assets/ios-day.png" width="1206" height="2622" alt="第 17 周周一日课表，上午的 Studio 课程">
+          <span>日课表</span>
+        </a>
+        <a href="assets/ios-week.png" data-ios="week" aria-label="查看周课表原图">
+          <img src="assets/ios-week.png" width="1206" height="2622" alt="第 17 周周课表，Studio 排在周一第 1–2 节">
+          <span>周课表</span>
+        </a>
+        <a href="assets/ios-select-week.png" data-ios="select-week" aria-label="查看切换周次原图">
+          <img src="assets/ios-select-week.png" width="1206" height="2622" alt="切换至第 16 周，显示 12 月 14 日至 20 日">
+          <span>切换周次</span>
+        </a>
+        <a href="assets/ios-edited-course.png" data-ios="edited-course" aria-label="查看课程详情原图">
+          <img src="assets/ios-edited-course.png" width="1206" height="2622" alt="自建课程 Studio2 的上课时间、周次和编辑入口">
+          <span>课程详情</span>
+        </a>
+      </div>
       <div class="access">
         <div class="actions">
           <a class="primary" id="ipa" href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/ios-v1.0.0/Personal-Timetable-iOS-1.0.0-unsigned.ipa" download="Personal-Timetable-iOS-1.0.0-unsigned.ipa">
@@ -97,21 +121,11 @@
         <p class="meta"><a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/tag/ios-v1.0.0">版本说明</a>　<a id="ipa-checksum" href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/ios-v1.0.0/SHA256SUMS.txt">SHA-256 校验文件</a></p>
         <p class="ios-warning">请在电脑上用自己的 Apple 账户签名后安装。Safari 无法直接安装此文件。免费个人团队通常每 7 天需续签一次。</p>
       </div>
-      <div class="views" id="ios-views" role="group" aria-label="切换 iPhone 模拟器截图" hidden>
-        <button type="button" data-ios="welcome" aria-pressed="false">欢迎页</button>
-        <button type="button" data-ios="day" aria-pressed="true">日课表</button>
-        <button type="button" data-ios="week" aria-pressed="false">周课表</button>
-        <button type="button" data-ios="select-week" aria-pressed="false">切换周次</button>
-        <button type="button" data-ios="edited-course" aria-pressed="false">课程详情</button>
-      </div>
-      <noscript>
-        <p><a href="assets/ios-welcome.png">欢迎页</a> · <a href="assets/ios-day.png">日课表</a> · <a href="assets/ios-week.png">周课表</a> · <a href="assets/ios-select-week.png">切换周次</a> · <a href="assets/ios-edited-course.png">课程详情</a></p>
-      </noscript>
       <p class="ios-description" id="ios-description" aria-live="polite">12 月 21 日的课已上完。下次上课是 12 月 28 日早上 8:30，点课程卡片可查看详情。</p>
     </div>
     <figure class="viewer">
       <button type="button" class="phone" id="ios-phone" aria-label="放大查看广交 iOS 版 · 日课表">
-        <img id="ios-screen" src="assets/ios-day.png" loading="lazy" width="1206" height="2622" alt="清远校区第 17 周日课表，周一第 1–2 节为 Studio">
+        <img id="ios-screen" src="assets/ios-day.png" width="1206" height="2622" alt="清远校区第 17 周日课表，周一第 1–2 节为 Studio">
       </button>
       <figcaption><button id="ios-enlarge" type="button"><svg aria-hidden="true"><use href="#expand"/></svg><span id="ios-caption">广交 iOS 版 · 日课表</span><span>模拟器示例</span></button></figcaption>
     </figure>

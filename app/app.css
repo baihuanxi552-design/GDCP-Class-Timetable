@@ -81,9 +81,13 @@ h1 { font-size: clamp(36px,4.1vw,49px); line-height: 1.25; letter-spacing: -.025
 .ios .viewer:before { background: #dfeefc }
 .ios .phone img { aspect-ratio: 1206 / 2622 }
 .ios .access { margin-top: 20px; padding: 0; border: 0 }
-.ios .views { border-top: 1px solid var(--edge); padding-top: 16px }
-.ios .views button { padding-inline: 11px }
-.ios-description { border-left: 3px solid #7197e7; padding: 9px 14px; background: #e8effe; border-radius: 0 12px 12px 0; font-size: 15px; min-height: calc(3.44em + 18px) }
+.ios-gallery { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; margin-top: 18px }
+.ios-gallery p { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; flex-wrap: wrap }
+.ios-gallery p span { font-size: 13px; color: var(--muted) }
+.ios-gallery a { display: grid; align-content: start; gap: 6px; color: var(--ink); font-size: 14px; text-align: center; cursor: zoom-in }
+.ios-gallery img { width: 100%; border-radius: 10px; box-shadow: 0 0 0 1px #c6d1e6; background: var(--paper) }
+.ios-gallery a:hover img, .ios-gallery a:focus-visible img { box-shadow: 0 0 0 2px var(--blue) }
+.ios-description { margin-top: 14px; border-left: 3px solid #7197e7; padding: 9px 14px; background: #e8effe; border-radius: 0 12px 12px 0; font-size: 15px; min-height: calc(3.44em + 18px) }
 .ios-warning, #install-ipa ol { color: var(--muted); font-size: 15px; margin-top: 14px }
 .ios .actions { flex-wrap: wrap; row-gap: 2px }
 #install-ipa .guide-intro + p { margin-top: 14px }
@@ -137,7 +141,8 @@ dialog img { width: 100%; border-radius: 12px }
   .wrap { width: calc(100% - 44px) }
   .hero { grid-template-columns: minmax(0,1fr) 265px; gap: 25px }
   .ios { grid-template-columns: 265px minmax(0,1fr) }
-  .ios .views button { padding-inline: 8px }
+  .ios-gallery { gap: 7px }
+  .ios-gallery a { font-size: 13px }
   .swatches div { padding: 13px }
   .swatches strong { font-size: 15px }
   .views button { padding-inline: 8px; font-size: 13px }
@@ -160,8 +165,10 @@ dialog img { width: 100%; border-radius: 12px }
   .views { display: grid; grid-template-columns: 1.15fr 1.15fr 1fr 1fr; gap: 6px; margin: 16px 0 13px }
   .views button { padding: 6px 2px; font-size: clamp(12px,3.28vw,14px) }
   .ios { padding-bottom: 0 }
-  .ios .views { grid-template-columns: repeat(3, 1fr) repeat(2, 1.25fr) }
-  .ios .views button { padding-inline: 0 }
+  .ios .viewer, .ios-description { display: none }
+  .ios-gallery a { font-size: clamp(12px, 3.35vw, 14px) }
+  .ios-gallery img { border-radius: 7px }
+  .top .ios-link { white-space: nowrap }
   .ios-description, .ios-warning { font-size: 14px }
   .swatches { gap: 8px }
   .swatches div { border-radius: 15px; padding-inline: 12px }
@@ -190,7 +197,8 @@ dialog img { width: 100%; border-radius: 12px }
   .swatches span { font-size: 12px }
   .views { gap: 4px }
   .actions { gap: 11px }
-  .top nav { gap: 9px }
+  .top nav { gap: 8px; font-size: 12px }
+  .ios-gallery { gap: 5px }
   .top { gap: 8px }
   .primary { padding-inline: 13px }
 }

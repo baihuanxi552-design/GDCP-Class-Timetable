@@ -22,8 +22,8 @@ const iosDescriptions = {
 
 function selectIOS(target) {
   const view = target.dataset.ios;
-  const caption = "广交 iOS 版 · " + target.textContent;
-  byId("ios-screen").src = "assets/ios-" + view + ".png";
+  const caption = "广交 iOS 版 · " + target.textContent.trim();
+  byId("ios-screen").src = target.href;
   byId("ios-screen").alt = caption + "，" + iosDescriptions[view];
   byId("ios-description").textContent = iosDescriptions[view];
   byId("ios-caption").textContent = caption;
@@ -32,7 +32,6 @@ function selectIOS(target) {
 
 function select(group, target) {
   group.forEach(button => button.setAttribute("aria-pressed", String(button === target)));
-  if (group === iosViews) return selectIOS(target);
   const school = schools.find(button => button.matches("[aria-pressed=true]")).dataset.school;
   const active = views.find(button => button.matches("[aria-pressed=true]"));
   const view = active.dataset.view;
@@ -49,7 +48,7 @@ function select(group, target) {
   byId("phone").setAttribute("aria-label", "放大查看" + caption);
 }
 
-for (const group of [schools, views, iosViews]) {
+for (const group of [schools, views]) {
   group.forEach((button, index) => {
     button.addEventListener("click", () => select(group, button));
     button.addEventListener("keydown", event => {
@@ -62,7 +61,6 @@ for (const group of [schools, views, iosViews]) {
     });
   });
 }
-byId("ios-views").hidden = false;
 byId("back-to-download").addEventListener("click", () => select(schools, schools[0]));
 
 const zoom = byId("zoom");
@@ -80,9 +78,28 @@ function bindZoom(prefix) {
   }
   byId(prefix + "phone").addEventListener("click", enlarge);
   byId(prefix + "enlarge").addEventListener("click", enlarge);
+  return enlarge;
 }
 bindZoom("");
-bindZoom("ios-");
+const enlargeIOS = bindZoom("ios-");
+// The gallery links still open the original PNG without JavaScript or dialog support.
+iosViews.forEach((link, index) => {
+  link.addEventListener("click", event => {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        typeof zoom.showModal !== "function") return;
+    event.preventDefault();
+    selectIOS(link);
+    enlargeIOS();
+  });
+  link.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    const offset = event.key === "ArrowLeft" ? -1 : 1;
+    const next = iosViews[(index + offset + iosViews.length) % iosViews.length];
+    next.focus();
+    selectIOS(next);
+  });
+});
 byId("close").addEventListener("click", () => zoom.close());
 zoom.addEventListener("click", event => {
   if (event.target !== zoom) return;
