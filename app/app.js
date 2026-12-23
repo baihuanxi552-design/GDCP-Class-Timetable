@@ -10,8 +10,29 @@ const content = {
   options: ["七种时长", "从仅这次到永久", "随时恢复", "在基础设置中开启", "隐藏提醒后，已开启的自动同步仍会在打开应用时检查，距离上次尝试至少 6 小时。"]
 };
 
+// The five original PNGs follow the simulator-proof manifest from Actions run 50731405073.
+const iosViews = [...document.querySelectorAll("[data-ios]")];
+const iosDescriptions = {
+  welcome: "选择校区后，可以从教务系统导入课表、恢复 JSON 备份，或手动添加第一门课。",
+  day: byId("ios-description").textContent,
+  week: "第 17 周的周一，Studio 排在第 1–2 节。日课表和周课表里，同一门课用同一种颜色。",
+  "select-week": "切到第 16 周，日期随之变为 12 月 14 日至 20 日。点“回到今天”即可返回当前周。",
+  "edited-course": "自建课已改名为 Studio2。课程详情里可以核对时间和周次，也可以继续编辑或删除。"
+};
+
+function selectIOS(target) {
+  const view = target.dataset.ios;
+  const caption = "广交 iOS 版 · " + target.textContent;
+  byId("ios-screen").src = "assets/ios-" + view + ".png";
+  byId("ios-screen").alt = caption + "，" + iosDescriptions[view];
+  byId("ios-description").textContent = iosDescriptions[view];
+  byId("ios-caption").textContent = caption;
+  byId("ios-phone").setAttribute("aria-label", "放大查看" + caption);
+}
+
 function select(group, target) {
   group.forEach(button => button.setAttribute("aria-pressed", String(button === target)));
+  if (group === iosViews) return selectIOS(target);
   const school = schools.find(button => button.matches("[aria-pressed=true]")).dataset.school;
   const active = views.find(button => button.matches("[aria-pressed=true]"));
   const view = active.dataset.view;
@@ -28,7 +49,7 @@ function select(group, target) {
   byId("phone").setAttribute("aria-label", "放大查看" + caption);
 }
 
-for (const group of [schools, views]) {
+for (const group of [schools, views, iosViews]) {
   group.forEach((button, index) => {
     button.addEventListener("click", () => select(group, button));
     button.addEventListener("keydown", event => {
@@ -41,18 +62,27 @@ for (const group of [schools, views]) {
     });
   });
 }
+byId("ios-views").hidden = false;
 byId("back-to-download").addEventListener("click", () => select(schools, schools[0]));
 
 const zoom = byId("zoom");
-function enlarge() {
-  byId("zoom-title").textContent = byId("caption").textContent;
-  byId("zoom-image").src = byId("screen").src;
-  byId("zoom-image").alt = byId("screen").alt;
-  zoom.showModal();
-  zoom.scrollTop = 0;
+function bindZoom(prefix) {
+  const screen = byId(prefix + "screen");
+  function enlarge() {
+    const image = byId("zoom-image");
+    byId("zoom-title").textContent = byId(prefix + "caption").textContent;
+    image.width = Number(screen.getAttribute("width"));
+    image.height = Number(screen.getAttribute("height"));
+    image.src = screen.src;
+    image.alt = screen.alt;
+    zoom.showModal();
+    zoom.scrollTop = 0;
+  }
+  byId(prefix + "phone").addEventListener("click", enlarge);
+  byId(prefix + "enlarge").addEventListener("click", enlarge);
 }
-byId("phone").addEventListener("click", enlarge);
-byId("enlarge").addEventListener("click", enlarge);
+bindZoom("");
+bindZoom("ios-");
 byId("close").addEventListener("click", () => zoom.close());
 zoom.addEventListener("click", event => {
   if (event.target !== zoom) return;

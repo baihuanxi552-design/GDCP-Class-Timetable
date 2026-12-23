@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f7fb">
-  <meta name="description" content="个人课表 Android 应用。预览广交、广大两校的日周课表、同步提醒和桌面小部件，下载广交版 3.2.44。广大版需激活，仅提供界面预览。">
+  <meta name="description" content="下载广交 Android 3.2.44 或 iOS 1.0.0，查看应用截图、Windows 自签与续签教程。广大 Android 版需激活，仅提供界面预览。">
   <meta property="og:title" content="个人课表 · 一门课，一种颜色">
-  <meta property="og:description" content="同一门课，换了时间和教室也认得出来。查看广交和广大界面，下载广交 Android 版。">
+  <meta property="og:description" content="同一门课，换了时间和教室也认得出来。预览并下载广交 Android 和 iOS 版，查看 Windows 自签教程。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/app/">
   <meta property="og:image" content="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/app/assets/widget-sat.png">
   <link rel="canonical" href="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/app/">
   <link rel="icon" href="assets/calendar.svg" type="image/svg+xml">
   <link rel="stylesheet" href="app.css">
-  <title>个人课表 · 广交与广大 Android 版</title>
+  <title>个人课表 · 广交 Android 与 iOS 版、广大 Android 版预览</title>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -28,8 +28,9 @@
 <header class="top wrap">
   <a href="#preview" class="brand"><img src="assets/calendar.svg" width="32" height="32" alt="">个人课表</a>
   <nav aria-label="页面导航">
+    <a class="ios-link" href="#ios">iOS 下载</a>
     <a href="#widgets">桌面小部件</a>
-    <a href="#guide">使用说明</a>
+    <a href="#guide">Android 说明</a>
     <a class="web" href="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/">广交网页版 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
   </nav>
 </header>
@@ -80,8 +81,77 @@
       <figcaption><button id="enlarge" type="button"><svg aria-hidden="true"><use href="#expand"/></svg><span id="caption">广交版 · 浅色周课表</span><span>示例</span></button></figcaption>
     </figure>
   </section>
+  <section id="ios" class="hero ios" aria-labelledby="ios-title">
+    <div class="copy">
+      <p class="eyebrow">iOS 1.0.0<span>·</span>广东交通职业技术学院</p>
+      <h2 id="ios-title">在 iPhone 上看课表</h2>
+      <p class="intro">日课表看下一节课，周课表看整周安排。在第 1–20 周之间切换，提前看下周的课。</p>
+      <div class="access">
+        <div class="actions">
+          <a class="primary" id="ipa" href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/ios-v1.0.0/Personal-Timetable-iOS-1.0.0-unsigned.ipa" download="Personal-Timetable-iOS-1.0.0-unsigned.ipa">
+            <svg aria-hidden="true"><use href="#download"/></svg>下载未签名 IPA
+          </a>
+          <a class="textlink" href="#install-ipa">Windows 自签教程 ↓</a>
+        </div>
+        <p class="meta">iOS 16 及以上<span>·</span>8.72 MiB<span>·</span>2026 年 12 月 21 日</p>
+        <p class="meta"><a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/tag/ios-v1.0.0">版本说明</a>　<a id="ipa-checksum" href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/ios-v1.0.0/SHA256SUMS.txt">SHA-256 校验文件</a></p>
+        <p class="ios-warning">请在电脑上用自己的 Apple 账户签名后安装。Safari 无法直接安装此文件。免费个人团队通常每 7 天需续签一次。</p>
+      </div>
+      <div class="views" id="ios-views" role="group" aria-label="切换 iPhone 模拟器截图" hidden>
+        <button type="button" data-ios="welcome" aria-pressed="false">欢迎页</button>
+        <button type="button" data-ios="day" aria-pressed="true">日课表</button>
+        <button type="button" data-ios="week" aria-pressed="false">周课表</button>
+        <button type="button" data-ios="select-week" aria-pressed="false">切换周次</button>
+        <button type="button" data-ios="edited-course" aria-pressed="false">课程详情</button>
+      </div>
+      <noscript>
+        <p><a href="assets/ios-welcome.png">欢迎页</a> · <a href="assets/ios-day.png">日课表</a> · <a href="assets/ios-week.png">周课表</a> · <a href="assets/ios-select-week.png">切换周次</a> · <a href="assets/ios-edited-course.png">课程详情</a></p>
+      </noscript>
+      <p class="ios-description" id="ios-description" aria-live="polite">12 月 21 日的课已上完。下次上课是 12 月 28 日早上 8:30，点课程卡片可查看详情。</p>
+    </div>
+    <figure class="viewer">
+      <button type="button" class="phone" id="ios-phone" aria-label="放大查看广交 iOS 版 · 日课表">
+        <img id="ios-screen" src="assets/ios-day.png" loading="lazy" width="1206" height="2622" alt="清远校区第 17 周日课表，周一第 1–2 节为 Studio">
+      </button>
+      <figcaption><button id="ios-enlarge" type="button"><svg aria-hidden="true"><use href="#expand"/></svg><span id="ios-caption">广交 iOS 版 · 日课表</span><span>模拟器示例</span></button></figcaption>
+    </figure>
+  </section>
+  <section id="install-ipa" class="guide" aria-labelledby="install-title">
+    <div>
+      <p class="eyebrow">广交 iOS 版</p>
+      <h2 id="install-title">在 Windows 上自签</h2>
+      <p class="guide-intro">准备一台 Windows 电脑、一部 iPhone、一根 USB 数据线和自己的 Apple 账户。</p>
+      <p class="guide-intro">截图来自 iPhone 17 Pro 模拟器，使用虚构课程。真机安装、续签和真实教务账号登录仍待验证。</p>
+      <a class="textlink" href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable#install-ipa">完整教程与故障排查 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="questions">
+      <details open>
+        <summary>首次安装怎么操作？</summary>
+        <ol>
+          <li>在 Windows 上下载上方的 <a href="#ipa">IPA 和校验文件</a>。保留 IPA 原文件，在下载目录打开 PowerShell，运行下面的命令。结果应与同一发行版的 SHA256SUMS.txt 一致。若不一致，请停止安装。
+            <code>Get-FileHash -Algorithm SHA256 -LiteralPath .\Personal-Timetable-iOS-1.0.0-unsigned.ipa</code>
+          </li>
+          <li>安装 <a href="https://www.apple.com/itunes/">iTunes</a> 提供的设备驱动。从 <a href="https://github.com/nab138/iloader/releases/latest">iloader 发行页</a>下载第三方签名工具，普通 x64 电脑可选 iloader-windows-x64.msi。登录前请核对来源和登录说明。</li>
+          <li>用数据线连接并解锁 iPhone，按提示信任自己的电脑。确认电脑识别设备后，在 iloader 中选中手机，用自己的 Apple 账户完成验证。点 <strong>Import IPA</strong>，选择课表 IPA，按提示签名并安装，无需安装 SideStore。</li>
+          <li>若提示未信任开发者，在 iPhone「设置 → 通用 → VPN 与设备管理」中只信任自己账户对应的开发者。按提示前往「设置 → 隐私与安全性 → <a href="https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device">开发者模式</a>」，阅读安全提示后开启、重启并再次确认。若看不到该选项，先检查手机是否已配对并完成安装。</li>
+        </ol>
+        <p>请勿向他人或代签网站提供 Apple 密码、验证码、证书或设备配对文件。</p>
+      </details>
+      <details>
+        <summary>如何导入课表或从 Android 迁移？</summary>
+        <p>首次打开先选校区。首版支持 2026–2027 学年第一学期的清远、天河、花都和国际校区。可先手动添加一门课，重新打开应用确认已保存。</p>
+        <p>点“登录教务系统导入”，仅在学校网页输入账号。进入个人课表，选本学期全部教学周，点“读取课表”，核对预览后确认导入。关闭网页后不保留登录会话。首版不在后台登录或自动同步，也没有桌面小部件。</p>
+        <p>也可在广交 Android 版导出个人课表 JSON 备份，传到 iPhone，选择“从文件导入或恢复”。完整恢复会替换校区、教务课表和自建课，请先备份。仅导入个人课表时会保留自建课。</p>
+      </details>
+      <details id="renew-ipa">
+        <summary>如何续签并保留本地课程？</summary>
+        <p><a href="https://developer.apple.com/help/account/basics/about-your-developer-account/">Apple 免费个人团队</a>的描述文件通常 7 天到期。建议第 6 天在“设置 → 导出课表备份”中将 JSON 保存到应用目录之外。</p>
+        <p>保留原应用，连接电脑，用同一 Apple 账户和同一应用标识在 iloader 再次执行 Import IPA，覆盖安装后核对校区、周次和自建课。若无法覆盖或出现两个图标，先检查签名团队和应用标识，切勿先卸载原应用。</p>
+      </details>
+    </div>
+  </section>
   <section id="widgets" class="widget-section" aria-labelledby="widget-title">
-    <p class="eyebrow">桌面小部件</p>
+    <p class="eyebrow">Android · 桌面小部件</p>
     <h2 id="widget-title">今天没课，也知道下次几点上课</h2>
     <p class="sub">有课时看当天安排。最后一节课结束后，点一下就能撒花，卡片会一直留到午夜。</p>
     <div class="widget-grid">
@@ -93,7 +163,7 @@
     <p class="note">周末有课或补课时，照常显示当天课程。这里展示的是模拟课表。</p>
   </section>
   <section id="guide" class="guide" aria-labelledby="guide-title">
-    <div><p class="eyebrow">使用说明</p><h2 id="guide-title">从第一节课开始</h2><p class="guide-intro">广交版可以直接下载安装。广州大学版需要激活，这里只展示界面。</p></div>
+    <div><p class="eyebrow">Android · 使用说明</p><h2 id="guide-title">从第一节课开始</h2><p class="guide-intro">广交 Android 版可直接下载安装。广州大学版需要激活，这里只展示界面。使用 iPhone 请查看<a href="#install-ipa">自签教程</a>。</p></div>
     <div class="questions">
       <details open>
         <summary>广交版怎么安装或升级？</summary>
@@ -119,7 +189,7 @@
 </main>
 <footer class="wrap footer">
   <div><strong>个人课表</strong><p>独立开发的课表工具，课程变动请以学校教务系统为准。</p></div>
-  <nav aria-label="项目链接"><a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable">GitHub</a><a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/android-v3.2.44/Personal-Timetable-3.2.44-source.zip">广交版源码</a><a href="#preview">回到顶部 ↑</a></nav>
+  <nav aria-label="项目链接"><a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable">GitHub</a><a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/android-v3.2.44/Personal-Timetable-3.2.44-source.zip">广交 Android 版源码</a><a href="#preview">回到顶部 ↑</a></nav>
 </footer>
 <dialog id="zoom" aria-labelledby="zoom-title">
   <div class="zoom-bar"><strong id="zoom-title">界面预览</strong><button type="button" id="close" aria-label="关闭大图" autofocus><svg aria-hidden="true"><use href="#close-icon"/></svg></button></div>
