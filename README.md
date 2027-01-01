@@ -4,12 +4,18 @@
 [![Android build](https://github.com/baihuanxi552-design/GDCP-Class-Timetable/actions/workflows/build-empty.yml/badge.svg)](https://github.com/baihuanxi552-design/GDCP-Class-Timetable/actions/workflows/build-empty.yml)
 [![Latest release](https://img.shields.io/github/v/release/baihuanxi552-design/GDCP-Class-Timetable)](https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/latest)
 
-面向广东交通职业技术学院的本地课表工具，包含静态网页版、Android 和 iOS 客户端。发行包不内置任何个人课表、账号、密码或教师名单。项目并非学校官方应用，课表结果应以教务系统为准。
+面向广东交通职业技术学院的本地课表工具，包含静态网页版、Android 和 iOS 客户端。发行包不内置个人课表、教务账号、密码或教师名单。Android 正式包包含电费查询的共用标识。项目并非学校官方应用，课表结果应以教务系统为准。
 
 - 在线使用：<https://baihuanxi552-design.github.io/GDCP-Class-Timetable/>
 - [iPhone 1.0.0 · IPA 和校验文件](https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/tag/ios-v1.0.0) · [云编译、自签与续签教程](#ios)
-- [Android 3.2.44 · APK 和对应源码](https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/tag/android-v3.2.44) · [应用预览](https://baihuanxi552-design.github.io/GDCP-Class-Timetable/app/)
-- 网页版 3.3.2。仓库的 `android/` 目录保留 3.2.37 源码。构建 Android 3.2.44 请使用对应 Release 内的 `Personal-Timetable-3.2.44-source.zip`。
+- [Android 3.8.4 · APK 和对应源码](https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/tag/android-v3.8.4) · [应用预览](https://baihuanxi552-design.github.io/GDCP-Class-Timetable/app/)
+- 网页版 3.3.2。仓库的 `android/` 目录保留 3.2.37 源码。构建 Android 3.8.4 请使用对应 Release 内的 `Personal-Timetable-3.8.4-source.zip`。
+
+### 广交 Android 3.8.4
+
+- 首次设置或在“设置 → 教务账号与自动同步”绑定教务系统学生端账号。已绑定教务账号或确认过网页导入的用户可沿用原设置。旧版用统一登录同步课表的用户需改绑教务账号，本地课表和自建课程会保留。
+- 考试、成绩、教务学分、培养方案、教务周历和选课信息首次无记录时自动查询。再次进入或切换至有记录的学期，可选“立即同步”或“暂不同步”。失败时保留上次结果。学校明确返回关站信息时会显示“教务系统已关闭”。
+- 学校统一登录仅用于融合门户服务，可查询待办、借阅、请假、实习、第二课堂汇总等。另有四校区地图、广交校历和清远宿舍电费查询。部分学校服务使用明文 HTTP，详见[隐私说明](PRIVACY.md)。
 
 <a id="ios"></a>
 
@@ -84,7 +90,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\Personal-Timetable-iOS-1.0.0-unsig
 - 深色模式、系统字体缩放和减少动态效果支持
 - 网页数据保存在浏览器本地；Android 数据保存在应用私有存储
 
-教务系统的页面结构和课表可能变化。解析失败、学期不匹配或登录失效时，不应使用不完整结果覆盖已有数据。Android 开启自动更新后可在前台检查变化，也可在设置立即刷新。登录过期时需重新登录。具体行为见 [android/JW-REFRESH.md](android/JW-REFRESH.md)。
+解析失败、学期不匹配或登录失效时保留已有课表。Android 3.8.4 可在“关于”中手动同步。隐藏启动提醒后，已开启的自动检查间隔至少 6 小时。[仓库内的同步说明](android/JW-REFRESH.md)仅对应旧版。
 
 ## 隐私与数据
 
@@ -102,7 +108,9 @@ python -m http.server 8000
 
 然后访问 <http://localhost:8000>。
 
-Android 构建与单元测试需要 JDK 21（JVM 字节码目标为 Java 21）和 Android SDK 37.2：
+构建 Android 3.8.4 请下载 [Personal-Timetable-3.8.4-source.zip](https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/android-v3.8.4/Personal-Timetable-3.8.4-source.zip)，在解压后的 `android-compose/` 目录按 README 操作。未配置电费标识时可构建 Debug 版。源码附件不含实际标识、个人数据和签名材料。
+
+以下命令仅用于仓库内的 Android 3.2.37，需要 JDK 21 和 Android SDK 37.2。
 
 ```bash
 cd android

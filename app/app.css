@@ -105,6 +105,9 @@ h2 { font-size: clamp(25px,2.55vw,32px); line-height: 1.4; margin: 8px 0 12px; l
 .note { border-top: 1px solid var(--edge); padding-top: 16px }
 .guide { display: grid; grid-template-columns: 32% minmax(0,1fr); gap: 8%; padding: 72px 28px 70px 12px }
 .guide-intro { font-size: 15px; max-width: 19em }
+.campus-preview { margin-top: 24px; text-align: center }
+.campus-preview .phone { width: 205px; margin-left: 0; border-width: 4px; border-radius: 25px }
+.campus-preview figcaption { max-width: 205px }
 .questions { border-top: 1px solid #d3ddea }
 details { border-bottom: 1px solid #d3ddea; padding-block: 4px }
 summary { font-size: 17px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 60px; cursor: pointer; list-style: none; padding-block: 10px }
@@ -187,6 +190,7 @@ dialog img { width: 100%; border-radius: 12px }
   .widget-grid span { font-size: 12px }
   .note { font-size: 12px }
   .guide { grid-template-columns: 1fr; padding: 44px 0 42px; gap: 22px }
+  .campus-preview { margin: 18px auto 0; width: 180px }
   summary { font-size: 16px }
   .footer { gap: 8px; padding-top: 21px }
 }

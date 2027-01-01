@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f7fb">
-  <meta name="description" content="下载广交 Android 3.2.44 或 iOS 1.0.0，查看应用截图、Windows 自签与续签教程。广大 Android 版需激活，仅提供界面预览。">
+  <meta name="description" content="下载广交 Android 3.8.4 或 iOS 1.0.0，了解教务课表同步、校园查询和 iPhone 自签安装。广大 Android 版需激活，仅提供界面预览。">
   <meta property="og:title" content="个人课表 · 一门课，一种颜色">
   <meta property="og:description" content="同一门课，换了时间和教室也认得出来。预览并下载广交 Android 和 iOS 版，查看 Windows 自签教程。">
   <meta property="og:type" content="website">
@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/app/assets/widget-sat.png">
   <link rel="canonical" href="https://baihuanxi552-design.github.io/GDCP-Class-Timetable/app/">
   <link rel="icon" href="assets/calendar.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="app.css?v=ios-gallery-1">
+  <link rel="stylesheet" href="app.css?v=android-384">
   <title>个人课表 · 广交 Android 与 iOS 版、广大 Android 版预览</title>
   <script src="app.js?v=ios-gallery-1" defer></script>
 </head>
@@ -41,7 +41,7 @@
       <h1 id="heading">一门课，一种颜色</h1>
       <p class="intro">周一的英语课是蓝色，思政实践课是绿色。周二换了教室，英语课仍然是蓝色。</p>
       <div class="schools" role="group" aria-label="选择学校版本">
-        <button type="button" data-school="gdcp" aria-pressed="true">广交 <span>3.2.44</span></button>
+        <button type="button" data-school="gdcp" aria-pressed="true">广交 <span>3.8.4</span></button>
         <button type="button" data-school="gzhu" aria-pressed="false">广大 <span>1.2.2</span></button>
       </div>
       <div class="views" role="group" aria-label="切换应用截图">
@@ -60,12 +60,13 @@
       <div class="access">
         <div id="gdcp-access">
           <div class="actions">
-            <a id="apk" class="primary" href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/android-v3.2.44/Personal-Timetable-3.2.44.apk" download="Personal-Timetable-3.2.44.apk">
-              <svg aria-hidden="true"><use href="#download"/></svg>下载广交版 APK
+            <a id="apk" class="primary" href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/android-v3.8.4/Personal-Timetable-3.8.4.apk" download="Personal-Timetable-3.8.4.apk">
+              <svg aria-hidden="true"><use href="#download"/></svg>下载 APK · 3.8.4
             </a>
-            <a class="textlink" href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/tag/android-v3.2.44">版本说明 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="textlink" href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/tag/android-v3.8.4">版本说明 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
-          <p class="meta">Android 13 及以上<span>·</span>3.35 MiB<span>·</span>2026 年 12 月 20 日</p>
+          <p class="meta">Android 13 及以上<span>·</span>5.59 MiB<span>·</span>2027 年 1 月 2 日</p>
+          <p class="meta">课表改用教务账号同步，查成绩时可先看上次结果。<a href="#guide">查看新版说明 ↓</a></p>
           <a class="textlink" href="#ios">查看 iPhone 截图与下载 ↓</a>
         </div>
         <div id="gzhu-access" hidden>
@@ -177,12 +178,37 @@
     <p class="note">周末有课或补课时，照常显示当天课程。这里展示的是模拟课表。</p>
   </section>
   <section id="guide" class="guide" aria-labelledby="guide-title">
-    <div><p class="eyebrow">Android · 使用说明</p><h2 id="guide-title">从第一节课开始</h2><p class="guide-intro">广交 Android 版可直接下载安装。广州大学版需要激活，这里只展示界面。使用 iPhone 请查看<a href="#install-ipa">自签教程</a>。</p></div>
+    <div>
+      <p class="eyebrow">广交 Android · 3.8.4</p>
+      <h2 id="guide-title">同步课表，查询校园服务</h2>
+      <p class="guide-intro">课表使用教务账号。进入融合门户时，再按需使用学校统一登录。</p>
+      <figure class="campus-preview">
+        <a class="phone" href="assets/gdcp-campus.png" aria-label="查看广交版校园服务示例大图">
+          <img loading="lazy" src="assets/gdcp-campus.png" width="1080" height="2340" alt="校园页的融合门户、办事大厅、师生查询、场馆预约与借阅等入口">
+        </a>
+        <figcaption class="meta">校园服务 · 界面示例</figcaption>
+      </figure>
+    </div>
     <div class="questions">
       <details open>
         <summary>广交版怎么安装或升级？</summary>
         <p>在 Android 13 或更新的手机上下载广交 APK，打开文件并按系统提示安装。已安装同签名旧版可直接覆盖升级，建议先在设置中导出备份。</p>
-        <p><a href="#preview" id="back-to-download">回到广交版下载</a>　<a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/android-v3.2.44/Personal-Timetable-3.2.44-SHA256SUMS.txt">SHA-256 校验文件</a></p>
+        <p>已经绑定教务账号或使用教务网页导入的用户可沿用原设置。旧版用统一登录同步课表的用户，请到「设置 → 教务账号与自动同步」重新绑定教务学号和密码。升级会保留本地课表和自建课程。</p>
+        <p><a href="#preview" id="back-to-download">回到广交版下载</a>　<a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/android-v3.8.4/Personal-Timetable-3.8.4-SHA256SUMS.txt">SHA-256 校验文件</a></p>
+      </details>
+      <details>
+        <summary>查成绩和考试安排时，怎么只看上次结果？</summary>
+        <p>从「校园」打开考试安排、成绩查询、教务学分、培养方案、教务周历或选课信息。第一次没有记录时会联网查询。下次进入或切换到已有记录的学期，会先显示上次查询时间。</p>
+        <p>点「暂不同步」直接查看本机记录，点「立即同步」获取最新结果。也可随时点右上角刷新。更新失败时保留原有结果。</p>
+      </details>
+      <details>
+        <summary>教务系统关闭时，课表还能看吗？</summary>
+        <p>可以。学校明确返回关站提示时，应用会显示「教务系统已关闭」，保留课表和账号绑定。开放后在「关于」里点「同步教务系统」即可重试。</p>
+      </details>
+      <details>
+        <summary>校园服务从哪里进入？</summary>
+        <p>在「校园 → 校园服务 · 融合门户」按需登录，可查看待办、借阅、请假、实习和学校二课汇总等信息。需要提交申请时，打开学校原页办理。退出门户不会中断教务课表同步。</p>
+        <p>「校园」还提供四校区地图、校历和清远宿舍电费查询。电费、实习、心理健康、财务和正版软件服务使用明文 HTTP，请在可信网络使用。电费只查本人有权查看的电表。</p>
       </details>
       <details>
         <summary>怎么导入课表或添加自己的课？</summary>
@@ -196,14 +222,14 @@
       <details>
         <summary>账号和课表数据保存在什么地方？</summary>
         <p>本页只展示示例，不需要登录。广交版使用学校教务服务验证账号，同步凭据和会话通过 Android 密钥库在设备上加密保存。应用内手动登录页会保留网页登录状态。清除保存的账号密码后，已导入的课表仍然保留。</p>
-        <p>导出的备份包含课表、校区和自建课程，不含登录密码或会话。请妥善保管备份文件。开启“一言”时，应用会向一言服务获取短句。</p>
+        <p>导出的备份包含课表、校区和自建课程，不含登录密码、会话或校园查询记录。请妥善保管备份文件。开启“一言”时，应用会向一言服务获取短句。<a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/blob/main/PRIVACY.md">查看隐私说明</a></p>
       </details>
     </div>
   </section>
 </main>
 <footer class="wrap footer">
   <div><strong>个人课表</strong><p>独立开发的课表工具，课程变动请以学校教务系统为准。</p></div>
-  <nav aria-label="项目链接"><a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable">GitHub</a><a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/android-v3.2.44/Personal-Timetable-3.2.44-source.zip">广交 Android 版源码</a><a href="#preview">回到顶部 ↑</a></nav>
+  <nav aria-label="项目链接"><a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable">GitHub</a><a href="https://github.com/baihuanxi552-design/GDCP-Class-Timetable/releases/download/android-v3.8.4/Personal-Timetable-3.8.4-source.zip">广交 Android 版源码</a><a href="#preview">回到顶部 ↑</a></nav>
 </footer>
 <dialog id="zoom" aria-labelledby="zoom-title">
   <div class="zoom-bar"><strong id="zoom-title">界面预览</strong><button type="button" id="close" aria-label="关闭大图" autofocus><svg aria-hidden="true"><use href="#close-icon"/></svg></button></div>
